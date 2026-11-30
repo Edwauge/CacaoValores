@@ -1,702 +1,880 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cacaovalores — Valor Justo · Mercado Transparente</title>
-    
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        cocoa: {
-                            50: '#faf5f0',
-                            100: '#f3e8dc',
-                            200: '#e5cdb5',
-                            300: '#d2a886',
-                            400: '#bd7d56',
-                            500: '#a35a33',
-                            600: '#8c4528',
-                            700: '#6f3221',
-                            800: '#4e2319',
-                            900: '#361913',
-                            950: '#1e0c08',
-                        },
-                        amberGold: {
-                            400: '#fbbf24',
-                            500: '#f59e0b',
-                            600: '#d97706',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cacaovalores — Valor Justo · Mercado Transparente</title>
 
-    <!-- Google Fonts, FontAwesome & Supabase JS -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+darkMode: 'class',
+theme: {
+extend: {
+colors: {
+cocoa: {
+50: '#faf5f0',
+100: '#f3e8dc',
+200: '#e5cdb5',
+300: '#d2a886',
+400: '#bd7d56',
+500: '#a35a33',
+600: '#8c4528',
+700: '#6f3221',
+800: '#4e2319',
+900: '#361913',
+950: '#1e0c08',
+},
+amberGold: {
+400: '#fbbf24',
+500: '#f59e0b',
+600: '#d97706',
+}
+},
+fontFamily: {
+sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+}
+}
+}
+}
+</script>
 
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: radial-gradient(circle at top center, #2d160e 0%, #170905 100%);
-            color: #f3e8dc;
-            min-height: 100vh;
-        }
+<!-- Google Fonts, FontAwesome & Supabase JS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        .cocoa-glass {
-            background: rgba(45, 22, 14, 0.75);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(210, 168, 134, 0.15);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-        }
+<style>
+body {
+font-family: 'Plus Jakarta Sans', sans-serif;
+background: radial-gradient(circle at top center, #2d160e 0%, #170905 100%);
+color: #f3e8dc;
+min-height: 100vh;
+}
 
-        .cocoa-glass-card {
-            background: linear-gradient(135deg, rgba(54, 25, 19, 0.85) 0%, rgba(30, 12, 8, 0.95) 100%);
-            border: 1px solid rgba(212, 141, 88, 0.2);
-        }
+.cocoa-glass {
+background: rgba(45, 22, 14, 0.75);
+backdrop-filter: blur(12px);
+border: 1px solid rgba(210, 168, 134, 0.15);
+box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
 
-        .cocoa-gradient-text {
-            background: linear-gradient(135deg, #fce7f3 0%, #fef3c7 40%, #f59e0b 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+.cocoa-glass-card {
+background: linear-gradient(135deg, rgba(54, 25, 19, 0.85) 0%, rgba(30, 12, 8, 0.95) 100%);
+border: 1px solid rgba(212, 141, 88, 0.2);
+}
 
-        .amber-glow {
-            box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
-        }
+.cocoa-gradient-text {
+background: linear-gradient(135deg, #fce7f3 0%, #fef3c7 40%, #f59e0b 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
 
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(1.15); }
-        }
-        .live-dot {
-            animation: pulseGlow 2s infinite ease-in-out;
-        }
+.amber-glow {
+box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+}
 
-        .svg-smooth-path { transition: d 0.3s ease-in-out; }
-        
-        @keyframes chartPulse {
-            0% { r: 5px; opacity: 1; }
-            50% { r: 8px; opacity: 0.6; }
-            100% { r: 5px; opacity: 1; }
-        }
-        .live-chart-node { animation: chartPulse 1.2s infinite ease-in-out; }
-    </style>
+@keyframes pulseGlow {
+0%, 100% { opacity: 1; transform: scale(1); }
+50% { opacity: 0.5; transform: scale(1.15); }
+}
+.live-dot {
+animation: pulseGlow 2s infinite ease-in-out;
+will-change: transform, opacity;
+}
+
+.svg-smooth-path { transition: d 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+
+@keyframes chartPulse {
+0% { r: 5px; opacity: 1; }
+50% { r: 8px; opacity: 0.6; }
+100% { r: 5px; opacity: 1; }
+}
+.live-chart-node { animation: chartPulse 1.2s infinite ease-in-out; }
+</style>
 </head>
 <body class="antialiased pb-12 selection:bg-amber-600 selection:text-white">
 
-    <!-- Header Navigation -->
-    <header class="sticky top-0 z-50 cocoa-glass border-b border-cocoa-700/40 px-4 lg:px-8 py-3 mb-4">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-            
-            <!-- Logo & Branding -->
-            <div class="flex items-center gap-3">
-                <!-- Círculo concéntrico blanco para el logo -->
-                <div class="relative w-14 h-14 rounded-full bg-white p-1.5 border-2 border-white ring-4 ring-white/20 flex items-center justify-center shadow-lg shadow-black/40 overflow-hidden shrink-0">
-                    <img src="https://i.postimg.cc/vHwVhh0B/CACAO-JD.png" alt="Logo Cacaovalores" class="w-full h-full object-contain rounded-full">
-                </div>
-                <div>
-                    <h1 class="text-xl font-extrabold tracking-tight text-white uppercase flex items-center gap-2">
-                        CACAOVALORES 
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> EN VIVO
-                        </span>
-                    </h1>
-                    <p class="text-xs text-amberGold font-semibold tracking-wider">VALOR JUSTO · MERCADO TRANSPARENTE</p>
-                </div>
-            </div>
-
-            <!-- Ticker Status Badge -->
-            <div class="flex items-center gap-3 flex-wrap justify-center">
-                <div class="flex items-center gap-2 bg-cocoa-900/90 border border-cocoa-700/50 px-3 py-1.5 rounded-full text-xs">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
-                    <span class="text-cocoa-200 font-medium">NY ICE (CC):</span>
-                    <span id="headerNyPriceDisplay" class="font-bold text-amberGold-400">$5,244.00 USD/MT</span>
-                </div>
-
-                <div class="flex items-center gap-2 bg-cocoa-900/90 border border-cocoa-700/50 px-3 py-1.5 rounded-full text-xs">
-                    <i class="fa-solid fa-dollar-sign text-emerald-400"></i>
-                    <span class="text-cocoa-200 font-medium">TRM Oficial:</span>
-                    <span id="headerTrmDisplay" class="font-bold text-emerald-400">Cargando...</span>
-                </div>
-
-                <button onclick="triggerManualSync()" class="px-3 py-1.5 bg-cocoa-700 hover:bg-cocoa-600 text-cocoa-100 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 active:scale-95 shadow">
-                    <i id="syncIcon" class="fa-solid fa-rotate"></i>
-                    <span>Refrescar</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <main class="max-w-7xl mx-auto px-4 lg:px-8 space-y-6">
-
-        <!-- Regional Selector Banner -->
-        <div class="cocoa-glass p-4 rounded-2xl border border-cocoa-700/30 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3 w-full md:w-auto">
-                <div class="p-3 bg-amberGold-500/20 text-amberGold-400 rounded-xl border border-amberGold-500/30">
-                    <i class="fa-solid fa-location-dot text-xl"></i>
-                </div>
-                <div class="flex-1">
-                    <label class="block text-[11px] uppercase tracking-wider text-cocoa-400 font-bold">Región Cacaotera Colombia</label>
-                    <select id="regionSelect" onchange="onRegionChange()" class="mt-0.5 bg-cocoa-950 border border-cocoa-700 rounded-lg px-3 py-1.5 text-xs text-amberGold-300 font-bold focus:outline-none focus:border-amberGold-500 w-full md:w-64">
-                        <option value="santander" selected>Santander (San Vicente / Bucaramanga) [84%]</option>
-                        <option value="huila">Huila (Neiva / Gigante) [83%]</option>
-                        <option value="arauca">Arauca (Saravena / Tame) [82%]</option>
-                        <option value="tumaco">Nariño / Tumaco (Cacao Fino) [86%]</option>
-                        <option value="antioquia">Antioquia (Urabá / Bajo Cauca) [82%]</option>
-                        <option value="tolima">Tolima (Ibagué / Guamo) [81%]</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Presets de Calidad -->
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs text-cocoa-400 font-medium">Preset Calidad:</span>
-                <button onclick="setQualityPreset('fino')" class="px-3 py-1.5 bg-cocoa-800 hover:bg-cocoa-700 text-xs text-amber-200 border border-cocoa-600 rounded-lg font-medium transition">
-                    🏆 Fino de Aroma (90%)
-                </button>
-                <button onclick="setQualityPreset('corriente')" class="px-3 py-1.5 bg-cocoa-800 hover:bg-cocoa-700 text-xs text-amber-200 border border-cocoa-600 rounded-lg font-medium transition">
-                    🌿 Corriente (82%)
-                </button>
-                <button onclick="setQualityPreset('baba')" class="px-3 py-1.5 bg-cocoa-800 hover:bg-cocoa-700 text-xs text-amber-200 border border-cocoa-600 rounded-lg font-medium transition">
-                    💧 En Baba (48%)
-                </button>
-            </div>
-        </div>
-
-        <!-- Layout 2 Columnas -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- Columna Izquierda: Parámetros -->
-            <div class="lg:col-span-5 space-y-5">
-                
-                <div class="cocoa-glass-card p-5 rounded-2xl space-y-4">
-                    <div class="flex items-center justify-between border-b border-cocoa-700/50 pb-3">
-                        <h3 class="font-bold text-amberGold-400 flex items-center gap-2 text-sm">
-                            <i class="fa-solid fa-chart-line"></i> 1. Mercado Internacional & TRM
-                        </h3>
-                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
-                            TRM AUTO
-                        </span>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between items-center text-xs">
-                            <label for="nyCocoaInput" class="font-semibold text-cocoa-200">
-                                Cacao Bolsa NY (USD / MT)
-                            </label>
-                            <span class="text-amberGold-400 font-bold" id="nyPriceKgUsdHint">$5.24 USD/kg</span>
-                        </div>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-cocoa-400 font-bold">$</span>
-                            <input type="number" id="nyCocoaInput" value="5244" step="1" oninput="calculateAll()"
-                                class="w-full bg-cocoa-950/80 border border-cocoa-600/60 rounded-xl py-2.5 pl-8 pr-16 text-white font-bold text-lg focus:outline-none focus:border-amberGold-500 transition">
-                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-cocoa-400 font-semibold">USD / MT</span>
-                        </div>
-                        <input type="range" id="nyCocoaSlider" min="2000" max="12000" value="5244" step="1" oninput="syncInputs('ny')"
-                            class="w-full h-1.5 bg-cocoa-900 rounded-lg appearance-none cursor-pointer">
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between items-center text-xs">
-                            <label for="trmInput" class="font-semibold text-cocoa-200">
-                                Dólar TRM Oficial (COP / USD)
-                            </label>
-                            <span class="text-emerald-400 font-medium"><i class="fa-solid fa-circle-check"></i> Superfinanciera</span>
-                        </div>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-cocoa-400 font-bold">$</span>
-                            <input type="number" id="trmInput" value="4180" step="1" oninput="calculateAll()"
-                                class="w-full bg-cocoa-950/80 border border-cocoa-600/60 rounded-xl py-2.5 pl-8 pr-16 text-white font-bold text-lg focus:outline-none focus:border-amberGold-500 transition">
-                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-cocoa-400 font-semibold">COP</span>
-                        </div>
-                        <input type="range" id="trmSlider" min="3000" max="5000" value="4180" step="1" oninput="syncInputs('trm')"
-                            class="w-full h-1.5 bg-cocoa-900 rounded-lg appearance-none cursor-pointer">
-                    </div>
-                </div>
-
-                <div class="cocoa-glass-card p-5 rounded-2xl space-y-4">
-                    <div class="flex items-center justify-between border-b border-cocoa-700/50 pb-3">
-                        <h3 class="font-bold text-amberGold-400 flex items-center gap-2 text-sm">
-                            <i class="fa-solid fa-sliders"></i> 2. Factor de Compra Local & Calidad
-                        </h3>
-                    </div>
-
-                    <div class="space-y-2">
-                        <div class="flex justify-between items-center text-xs">
-                            <label for="yieldInput" class="font-semibold text-cocoa-200">
-                                % Reconocimiento Acopio Local
-                            </label>
-                            <span class="text-amberGold-400 font-bold text-sm" id="yieldPercentDisplay">84%</span>
-                        </div>
-                        <input type="range" id="yieldSlider" min="30" max="100" value="84" step="1" oninput="calculateAll()"
-                            class="w-full h-2 bg-cocoa-900 rounded-lg appearance-none cursor-pointer">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 pt-2">
-                        <div class="space-y-1">
-                            <label class="text-xs font-medium text-cocoa-300">Humedad</label>
-                            <select id="moistureSelect" onchange="calculateAll()" class="w-full bg-cocoa-950 border border-cocoa-700 rounded-lg p-2 text-xs text-cocoa-100 focus:outline-none focus:border-amberGold-500">
-                                <option value="0">Seco Exportación (≤ 7%)</option>
-                                <option value="3">Humedad Media (8% - 10%) [-3%]</option>
-                                <option value="7">Humedad Alta (11% - 14%) [-7%]</option>
-                                <option value="50">Cacao Fresco / En Baba (-50%)</option>
-                            </select>
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-xs font-medium text-cocoa-300">Pasilla / Impureza</label>
-                            <select id="impuritySelect" onchange="calculateAll()" class="w-full bg-cocoa-950 border border-cocoa-700 rounded-lg p-2 text-xs text-cocoa-100 focus:outline-none focus:border-amberGold-500">
-                                <option value="0">Sin descuento (0%)</option>
-                                <option value="2">Pasilla Leve (-2%)</option>
-                                <option value="5">Pasilla Moderada (-5%)</option>
-                                <option value="10">Pasilla Alta (-10%)</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="cocoa-glass-card p-5 rounded-2xl space-y-4">
-                    <div class="flex items-center justify-between border-b border-cocoa-700/50 pb-3">
-                        <h3 class="font-bold text-amberGold-400 flex items-center gap-2 text-sm">
-                            <i class="fa-solid fa-boxes-stacked"></i> 3. Calculadora de Cosecha / Lote
-                        </h3>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="space-y-1">
-                            <label class="text-xs font-medium text-cocoa-200">Cantidad</label>
-                            <input type="number" id="quantityInput" value="1" min="0.1" step="0.5" oninput="calculateAll()"
-                                class="w-full bg-cocoa-950 border border-cocoa-700 rounded-xl py-2 px-3 text-white font-bold text-base focus:outline-none focus:border-amberGold-500">
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-xs font-medium text-cocoa-200">Unidad</label>
-                            <select id="unitSelect" onchange="calculateAll()" class="w-full bg-cocoa-950 border border-cocoa-700 rounded-xl py-2 px-3 text-xs text-white font-semibold focus:outline-none focus:border-amberGold-500">
-                                <option value="kg">Kilogramos (kg)</option>
-                                <option value="carga" selected>Cargas (125 kg)</option>
-                                <option value="bulto">Bultos (50 kg)</option>
-                                <option value="ton">Toneladas (1,000 kg)</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Columna Derecha: Resultados y Gráfica -->
-            <div class="lg:col-span-7 space-y-5">
-
-                <!-- GRÁFICA EN VIVO DE MERCADO -->
-                <div class="cocoa-glass-card p-5 rounded-3xl relative overflow-hidden border border-amberGold-500/30 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
-                            <h3 class="font-extrabold text-sm text-white tracking-wide uppercase">Tendencia Mercado Cacao NY (ICE)</h3>
-                        </div>
-                        <span id="chartTrendBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                            +0.00%
-                        </span>
-                    </div>
-
-                    <!-- Contenedor SVG de la Gráfica -->
-                    <div class="w-full h-44 relative mt-2">
-                        <svg class="w-full h-full overflow-visible" viewBox="0 0 500 150" preserveAspectRatio="none">
-                            <defs>
-                                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.4" />
-                                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.0" />
-                                </linearGradient>
-                            </defs>
-                            <line x1="0" y1="30" x2="500" y2="30" stroke="rgba(210,168,134,0.08)" stroke-dasharray="4" />
-                            <line x1="0" y1="75" x2="500" y2="75" stroke="rgba(210,168,134,0.08)" stroke-dasharray="4" />
-                            <line x1="0" y1="120" x2="500" y2="120" stroke="rgba(210,168,134,0.08)" stroke-dasharray="4" />
-                            
-                            <path id="chartAreaPath" fill="url(#chartGradient)" d="" />
-                            <path id="chartLinePath" fill="none" stroke="#f59e0b" stroke-width="3" class="svg-smooth-path" d="" />
-                            <circle id="chartLiveDot" cx="0" cy="0" r="6" fill="#34d399" stroke="#ffffff" stroke-width="2" class="live-chart-node" />
-                        </svg>
-                    </div>
-
-                    <div class="flex justify-between items-center text-[11px] text-cocoa-300 pt-1 border-t border-cocoa-700/40">
-                        <span>Min: <strong id="chartMinPrice" class="text-cocoa-100">$5,240 USD</strong></span>
-                        <span class="text-amberGold font-semibold">Micro-ticks en tiempo real</span>
-                        <span>Max: <strong id="chartMaxPrice" class="text-cocoa-100">$5,250 USD</strong></span>
-                    </div>
-                </div>
-
-                <!-- CARDA PRINCIPAL DE LIQUIDACIÓN -->
-                <div class="cocoa-glass-card p-6 rounded-3xl relative overflow-hidden border-2 border-amberGold-500/40 amber-glow space-y-6">
-                    <div class="flex items-center justify-between">
-                        <span class="px-3 py-1 bg-amberGold-500/20 text-amberGold-400 border border-amberGold-500/40 text-xs font-extrabold uppercase tracking-wider rounded-full flex items-center gap-1.5">
-                            <i class="fa-solid fa-coins"></i> Cotización Liquidación Colombia
-                        </span>
-                        <span class="text-xs text-cocoa-300 font-mono" id="lastUpdatedTime">Sincronizando...</span>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div id="cardKgBox" class="bg-cocoa-950/80 border border-cocoa-700/60 rounded-2xl p-4 flex flex-col justify-between space-y-2">
-                            <div class="flex items-center justify-between text-cocoa-300 text-xs font-medium">
-                                <span>Precio Venta Kilo Neto</span>
-                                <i class="fa-solid fa-weight-scale text-amberGold-400"></i>
-                            </div>
-                            <div>
-                                <div class="text-3xl md:text-4xl font-extrabold text-white tracking-tight" id="pricePerKgDisplay">
-                                    $0 <span class="text-sm font-normal text-cocoa-300">COP/kg</span>
-                                </div>
-                                <div class="text-xs text-emerald-400 font-semibold mt-1" id="usdPerKgEquivalent">
-                                    ≈ $0.00 USD / kg
-                                </div>
-                            </div>
-                        </div>
-
-                        <div id="cardCargaBox" class="bg-gradient-to-br from-cocoa-800/90 to-cocoa-950 border border-amberGold-500/30 rounded-2xl p-4 flex flex-col justify-between space-y-2">
-                            <div class="flex items-center justify-between text-amberGold-300 text-xs font-bold">
-                                <span>Precio por CARGA (125 kg)</span>
-                                <i class="fa-solid fa-box text-amberGold-400"></i>
-                            </div>
-                            <div>
-                                <div class="text-2xl md:text-3xl font-black cocoa-gradient-text tracking-tight" id="pricePerCargaDisplay">
-                                    $0 <span class="text-xs font-normal text-cocoa-200">COP</span>
-                                </div>
-                                <div class="text-xs text-cocoa-300 font-medium mt-1" id="pricePerBultoDisplay">
-                                    Bulto (50kg): $0 COP
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-cocoa-900/90 border border-cocoa-700/70 p-4 rounded-2xl space-y-2">
-                        <div class="flex justify-between items-center">
-                            <span class="text-xs font-bold text-cocoa-200 uppercase tracking-wide">
-                                Total Cosecha Seleccionada (<span id="lotSummaryLabel">1 Carga / 125 kg</span>)
-                            </span>
-                            <span class="text-xs text-amberGold-400 font-bold" id="totalLotUsd">≈ $0.00 USD</span>
-                        </div>
-                        <div class="text-3xl font-black text-amberGold-400 flex items-baseline gap-2" id="totalLotCop">
-                            $0 <span class="text-sm font-semibold text-cocoa-300">COP Total</span>
-                        </div>
-                    </div>
-
-                    <div class="space-y-1 text-xs text-cocoa-300 border-t border-cocoa-700/50 pt-3">
-                        <div class="flex justify-between">
-                            <span>Precio Bruto Internacional (Bolsa NY en COP):</span>
-                            <span id="grossInternationalCop" class="font-semibold text-cocoa-100">$0 COP / kg</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span>Factor Regional de Pago Local:</span>
-                            <span id="yieldFactorLabel" class="font-semibold text-cocoa-100">84.0%</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span>Descuentos Calidad (Humedad/Pasilla):</span>
-                            <span id="qualityDiscountLabel" class="font-semibold text-amber-400">0.0%</span>
-                        </div>
-                    </div>
-
-                    <button onclick="copyQuoteToClipboard()" class="w-full py-3 bg-gradient-to-r from-amberGold-600 to-amberGold-500 hover:from-amberGold-500 hover:to-amberGold-400 text-cocoa-950 font-extrabold rounded-xl text-sm transition shadow-lg flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-copy"></i> Copiar Cotización al Portapapeles
-                    </button>
-                </div>
-
-                <!-- Tabla de Referencia -->
-                <div class="cocoa-glass-card p-5 rounded-2xl space-y-3">
-                    <h3 class="font-bold text-cocoa-100 text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-table-list text-amberGold-400"></i> Tabla de Liquidación Rápida
-                    </h3>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-xs">
-                        <div class="bg-cocoa-950/70 p-2.5 rounded-xl border border-cocoa-800">
-                            <div class="text-cocoa-400">1 Kilogramo</div>
-                            <div class="font-bold text-amberGold-400 text-sm mt-0.5" id="table1kg">$0 COP</div>
-                        </div>
-                        <div class="bg-cocoa-950/70 p-2.5 rounded-xl border border-cocoa-800">
-                            <div class="text-cocoa-400">1 Bulto (50 kg)</div>
-                            <div class="font-bold text-amberGold-400 text-sm mt-0.5" id="table50kg">$0 COP</div>
-                        </div>
-                        <div class="bg-cocoa-950/70 p-2.5 rounded-xl border border-cocoa-800">
-                            <div class="text-cocoa-400">1 Carga (125 kg)</div>
-                            <div class="font-bold text-amberGold-400 text-sm mt-0.5" id="table125kg">$0 COP</div>
-                        </div>
-                        <div class="bg-cocoa-950/70 p-2.5 rounded-xl border border-cocoa-800">
-                            <div class="text-cocoa-400">1 Tonelada (1,000 kg)</div>
-                            <div class="font-bold text-amberGold-400 text-sm mt-0.5" id="table1000kg">$0M COP</div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-    </main>
-
-    <footer class="border-t border-slate-800 text-center py-6 text-xs text-cocoa-400 mt-12">
-        <p class="font-bold text-amberGold">CACAOVALORES &copy; 2026</p>
-        <p class="mt-1">VALOR JUSTO · MERCADO TRANSPARENTE</p>
-    </footer>
-
-    <div id="toastMessage" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-bold transition">
-        <i class="fa-solid fa-circle-check text-base"></i>
-        <span>Cotización copiada al portapapeles</span>
-    </div>
-
-    <!-- SCRIPT PRINCIPAL DE LÓGICA Y DÓLAR AUTOMÁTICO -->
-    <script>
-        const SUPABASE_URL = 'https://anmkioskzubmpzddisl.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_9bAQgfSRr2pc32uiq_N5Nw_Rg3puS1y'; 
-        let supabaseClient = null;
-
-        if (SUPABASE_URL && SUPABASE_KEY) {
-            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        }
-
-        let chartData = Array(20).fill(5244);
-        let baseNyPrice = 5244;
-
-        function calculateAll(overrideNyPrice = null) {
-            const nyUsdMt = overrideNyPrice || parseFloat(document.getElementById('nyCocoaInput').value) || 0;
-            const trmCop = parseFloat(document.getElementById('trmInput').value) || 0;
-            const yieldPct = parseFloat(document.getElementById('yieldSlider').value) || 84;
-            const moistureDisc = parseFloat(document.getElementById('moistureSelect').value) || 0;
-            const impurityDisc = parseFloat(document.getElementById('impuritySelect').value) || 0;
-            const quantity = parseFloat(document.getElementById('quantityInput').value) || 1;
-            const unit = document.getElementById('unitSelect').value;
-
-            const grossCopPerKg = (nyUsdMt / 1000) * trmCop;
-            const netDiscountFactor = (100 - moistureDisc - impurityDisc) / 100;
-            const netCopPerKg = grossCopPerKg * (yieldPct / 100) * netDiscountFactor;
-            
-            const copPerCarga = netCopPerKg * 125;
-            const copPerBulto = netCopPerKg * 50;
-            const usdPerKg = trmCop > 0 ? (netCopPerKg / trmCop) : 0;
-
-            let totalKg = quantity;
-            let unitLabel = "kg";
-            if (unit === 'carga') { totalKg = quantity * 125; unitLabel = quantity === 1 ? "Carga" : "Cargas"; }
-            else if (unit === 'bulto') { totalKg = quantity * 50; unitLabel = quantity === 1 ? "Bulto" : "Bultos"; }
-            else if (unit === 'ton') { totalKg = quantity * 1000; unitLabel = quantity === 1 ? "Tonelada" : "Toneladas"; }
-
-            const totalLotCop = netCopPerKg * totalKg;
-            const totalLotUsd = trmCop > 0 ? (totalLotCop / trmCop) : 0;
-
-            document.getElementById('headerNyPriceDisplay').textContent = `$${nyUsdMt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD/MT`;
-            document.getElementById('headerTrmDisplay').textContent = `$${Math.round(trmCop).toLocaleString('es-CO')} COP`;
-            document.getElementById('nyPriceKgUsdHint').textContent = `$${(nyUsdMt / 1000).toFixed(2)} USD/kg`;
-            document.getElementById('yieldPercentDisplay').textContent = `${yieldPct}%`;
-
-            document.getElementById('pricePerKgDisplay').childNodes[0].nodeValue = `$${Math.round(netCopPerKg).toLocaleString('es-CO')} `;
-            document.getElementById('usdPerKgEquivalent').textContent = `≈ $${usdPerKg.toFixed(2)} USD / kg`;
-            
-            document.getElementById('pricePerCargaDisplay').childNodes[0].nodeValue = `$${Math.round(copPerCarga).toLocaleString('es-CO')} `;
-            document.getElementById('pricePerBultoDisplay').textContent = `Bulto (50kg): $${Math.round(copPerBulto).toLocaleString('es-CO')} COP`;
-
-            document.getElementById('lotSummaryLabel').textContent = `${quantity} ${unitLabel} / ${totalKg.toLocaleString('es-CO')} kg`;
-            document.getElementById('totalLotCop').childNodes[0].nodeValue = `$${Math.round(totalLotCop).toLocaleString('es-CO')} `;
-            document.getElementById('totalLotUsd').textContent = `≈ $${totalLotUsd.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD`;
-
-            document.getElementById('grossInternationalCop').textContent = `$${Math.round(grossCopPerKg).toLocaleString('es-CO')} COP / kg`;
-            document.getElementById('yieldFactorLabel').textContent = `${yieldPct.toFixed(1)}%`;
-            document.getElementById('qualityDiscountLabel').textContent = `${(moistureDisc + impurityDisc).toFixed(1)}%`;
-
-            document.getElementById('table1kg').textContent = `$${Math.round(netCopPerKg).toLocaleString('es-CO')} COP`;
-            document.getElementById('table50kg').textContent = `$${Math.round(copPerBulto).toLocaleString('es-CO')} COP`;
-            document.getElementById('table125kg').textContent = `$${Math.round(copPerCarga).toLocaleString('es-CO')} COP`;
-            document.getElementById('table1000kg').textContent = `$${(netCopPerKg * 1000 / 1000000).toFixed(2)}M COP`;
-        }
-
-        async function fetchLiveTrmDirectly() {
-            try {
-                const res = await fetch('https://co.dolarapi.com/v1/trm');
-                const data = await res.json();
-                if (data && data.valor) {
-                    const trmVal = Math.round(data.valor);
-                    document.getElementById('trmInput').value = trmVal;
-                    document.getElementById('trmSlider').value = trmVal;
-                    calculateAll();
-                }
-            } catch (err) {
-                console.log("Cargando TRM alternativa...", err);
-            }
-        }
-
-        async function loadLatestFromSupabase() {
-            if (!supabaseClient) return;
-            try {
-                const { data, error } = await supabaseClient
-                    .from('precios')
-                    .select('*')
-                    .order('created_at', { ascending: false })
-                    .limit(1);
-
-                if (data && data.length > 0) {
-                    const latest = data[0];
-                    if (latest.precio_ny) {
-                        document.getElementById('nyCocoaInput').value = latest.precio_ny;
-                        document.getElementById('nyCocoaSlider').value = latest.precio_ny;
-                        baseNyPrice = latest.precio_ny;
-                    }
-                    if (latest.trm) {
-                        document.getElementById('trmInput').value = latest.trm;
-                        document.getElementById('trmSlider').value = latest.trm;
-                    }
-                    document.getElementById('lastUpdatedTime').textContent = `Actualizado: ${new Date(latest.created_at || Date.now()).toLocaleTimeString('es-CO')}`;
-                    calculateAll();
-                }
-            } catch (e) {
-                console.error("Error leyendo Supabase:", e);
-            }
-        }
-
-        function updateSVGChart() {
-            const min = Math.min(...chartData) - 5;
-            const max = Math.max(...chartData) + 5;
-            const range = max - min || 1;
-            const width = 500;
-            const height = 150;
-            const step = width / (chartData.length - 1);
-
-            let pathD = "";
-            let areaD = `M 0,${height} `;
-
-            chartData.forEach((val, index) => {
-                const x = index * step;
-                const y = height - ((val - min) / range) * (height - 30) - 15;
-                if (index === 0) {
-                    pathD += `M ${x},${y} `;
-                    areaD += `L ${x},${y} `;
-                } else {
-                    pathD += `L ${x},${y} `;
-                    areaD += `L ${x},${y} `;
-                }
-                if (index === chartData.length - 1) {
-                    const dot = document.getElementById('chartLiveDot');
-                    dot.setAttribute('cx', x);
-                    dot.setAttribute('cy', y);
-                }
-            });
-
-            areaD += `L ${width},${height} Z`;
-
-            document.getElementById('chartLinePath').setAttribute('d', pathD);
-            document.getElementById('chartAreaPath').setAttribute('d', areaD);
-            
-            document.getElementById('chartMinPrice').textContent = `$${Math.round(min + 5)} USD`;
-            document.getElementById('chartMaxPrice').textContent = `$${Math.round(max - 5)} USD`;
-
-            const diff = chartData[chartData.length - 1] - chartData[0];
-            const pct = ((diff / chartData[0]) * 100).toFixed(2);
-            const badge = document.getElementById('chartTrendBadge');
-            
-            if (diff >= 0) {
-                badge.textContent = `+${pct}%`;
-                badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
-            } else {
-                badge.textContent = `${pct}%`;
-                badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30";
-            }
-        }
-
-        function startLiveMicroTicks() {
-            setInterval(() => {
-                baseNyPrice = parseFloat(document.getElementById('nyCocoaInput').value) || 5244;
-                const delta = (Math.random() - 0.49) * (baseNyPrice * 0.0012);
-                const livePrice = baseNyPrice + delta;
-
-                chartData.shift();
-                chartData.push(livePrice);
-
-                calculateAll(livePrice);
-                updateSVGChart();
-            }, 1500);
-        }
-
-        function syncInputs(type) {
-            if (type === 'ny') document.getElementById('nyCocoaInput').value = document.getElementById('nyCocoaSlider').value;
-            else if (type === 'trm') document.getElementById('trmInput').value = document.getElementById('trmSlider').value;
-            calculateAll();
-        }
-
-        function setupSupabaseRealtime() {
-            if (!supabaseClient) return;
-
-            supabaseClient
-                .channel('public:precios')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'precios' }, payload => {
-                    const row = payload.new;
-                    if (row && row.precio_ny) {
-                        document.getElementById('nyCocoaInput').value = row.precio_ny;
-                        document.getElementById('nyCocoaSlider').value = row.precio_ny;
-                        baseNyPrice = row.precio_ny;
-                    }
-                    if (row && row.trm) {
-                        document.getElementById('trmInput').value = row.trm;
-                        document.getElementById('trmSlider').value = row.trm;
-                    }
-                    calculateAll();
-                    document.getElementById('lastUpdatedTime').textContent = `Sincronizado: ${new Date().toLocaleTimeString('es-CO')}`;
-                })
-                .subscribe();
-        }
-
-        function triggerManualSync() {
-            const icon = document.getElementById('syncIcon');
-            icon.classList.add('animate-spin');
-            fetchLiveTrmDirectly();
-            loadLatestFromSupabase();
-            setTimeout(() => icon.classList.remove('animate-spin'), 600);
-        }
-
-        function onRegionChange() {
-            const val = document.getElementById('regionSelect').value;
-            const slider = document.getElementById('yieldSlider');
-            const presets = { santander: 84, huila: 83, arauca: 82, tumaco: 86, antioquia: 82, tolima: 81 };
-            if (presets[val]) slider.value = presets[val];
-            calculateAll();
-        }
-
-        function setQualityPreset(type) {
-            const slider = document.getElementById('yieldSlider');
-            const moist = document.getElementById('moistureSelect');
-            const imp = document.getElementById('impuritySelect');
-
-            if (type === 'fino') { slider.value = 90; moist.value = 0; imp.value = 0; }
-            else if (type === 'corriente') { slider.value = 82; moist.value = 0; imp.value = 0; }
-            else if (type === 'baba') { slider.value = 48; moist.value = 50; imp.value = 0; }
-            
-            calculateAll();
-        }
-
-        function copyQuoteToClipboard() {
-            const ny = document.getElementById('nyCocoaInput').value;
-            const trm = document.getElementById('trmInput').value;
-            const carga = document.getElementById('pricePerCargaDisplay').innerText.trim();
-            const kilo = document.getElementById('pricePerKgDisplay').innerText.trim();
-
-            const text = `CACAOVALORES — Cotización Real\n• Bolsa NY: $${ny} USD/MT\n• TRM Dólar: $${trm} COP\n• Kilo Neto: ${kilo}\n• Carga (125kg): ${carga}\nValor Justo · Mercado Transparente`;
-
-            navigator.clipboard.writeText(text).then(() => {
-                const toast = document.getElementById('toastMessage');
-                toast.classList.remove('hidden');
-                setTimeout(() => toast.classList.add('hidden'), 2500);
-            });
-        }
-
-        window.addEventListener('DOMContentLoaded', async () => {
-            await fetchLiveTrmDirectly();
-            await loadLatestFromSupabase();
-            calculateAll();
-            updateSVGChart();
-            setupSupabaseRealtime();
-            startLiveMicroTicks();
-        });
-    </script>
+<!-- Header Navigation -->
+<header class="sticky top-0 z-50 cocoa-glass border-b border-cocoa-700/40 px-4 lg:px-8 py-3 mb-4">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+
+<!-- Logo & Branding -->
+<div class="flex items-center gap-4">
+<!-- Círculo concéntrico blanco ampliado para mayor visibilidad del logo -->
+<div class="relative w-20 h-20 rounded-full bg-white p-0.5 border-2 border-white ring-4 ring-white/25 flex items-center justify-center shadow-xl shadow-black/50 overflow-hidden shrink-0">
+<img id="brandLogoImg" crossorigin="anonymous" src="https://i.postimg.cc/vHwVhh0B/CACAO-JD.png" alt="Logo Cacaovalores" class="w-full h-full object-cover scale-105 rounded-full">
+</div>
+<div>
+<h1 class="text-2xl font-extrabold tracking-tight text-white uppercase flex items-center gap-2">
+CACAOVALORES
+<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> EN VIVO
+</span>
+</h1>
+<p class="text-xs text-amberGold font-semibold tracking-wider">VALOR JUSTO · MERCADO TRANSPARENTE</p>
+</div>
+</div>
+
+<!-- Ticker Status Badge -->
+<div class="flex items-center gap-3 flex-wrap justify-center">
+<div class="flex items-center gap-2 bg-cocoa-900/90 border border-cocoa-700/50 px-3 py-1.5 rounded-full text-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
+<span class="text-cocoa-200 font-medium">NY ICE (CC):</span>
+<span id="headerNyPriceDisplay" class="font-bold text-amberGold-400">$5,244.00 USD/MT</span>
+</div>
+
+<div class="flex items-center gap-2 bg-cocoa-900/90 border border-cocoa-700/50 px-3 py-1.5 rounded-full text-xs">
+<i class="fa-solid fa-dollar-sign text-emerald-400"></i>
+<span class="text-cocoa-200 font-medium">TRM Oficial:</span>
+<span id="headerTrmDisplay" class="font-bold text-emerald-400">Cargando...</span>
+</div>
+
+<button onclick="triggerManualSync()" class="px-3 py-1.5 bg-cocoa-700 hover:bg-cocoa-600 text-cocoa-100 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 active:scale-95 shadow">
+<i id="syncIcon" class="fa-solid fa-rotate"></i>
+<span>Refrescar</span>
+</button>
+</div>
+</div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 lg:px-8 space-y-6">
+
+<!-- Regional Selector Banner -->
+<div class="cocoa-glass p-4 rounded-2xl border border-cocoa-700/30 flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3 w-full md:w-auto">
+<div class="p-3 bg-amberGold-500/20 text-amberGold-400 rounded-xl border border-amberGold-500/30">
+<i class="fa-solid fa-location-dot text-xl"></i>
+</div>
+<div class="flex-1">
+<label class="block text-[11px] uppercase tracking-wider text-cocoa-400 font-bold">Región Cacaotera Colombia</label>
+<select id="regionSelect" onchange="onRegionChange()" class="mt-0.5 bg-cocoa-950 border border-cocoa-700 rounded-lg px-3 py-1.5 text-xs text-amberGold-300 font-bold focus:outline-none focus:border-amberGold-500 w-full md:w-64">
+<option value="santander" selected>Santander (San Vicente / Bucaramanga) [84%]</option>
+<option value="huila">Huila (Neiva / Gigante) [83%]</option>
+<option value="arauca">Arauca (Saravena / Tame) [82%]</option>
+<option value="tumaco">Nariño / Tumaco (Cacao Fino) [86%]</option>
+<option value="antioquia">Antioquia (Urabá / Bajo Cauca) [82%]</option>
+<option value="tolima">Tolima (Ibagué / Guamo) [81%]</option>
+</select>
+</div>
+</div>
+
+<!-- Presets de Calidad -->
+<div class="flex items-center gap-2 flex-wrap">
+<span class="text-xs text-cocoa-400 font-medium">Preset Calidad:</span>
+<button onclick="setQualityPreset('fino')" class="px-3 py-1.5 bg-cocoa-800 hover:bg-cocoa-700 text-xs text-amber-200 border border-cocoa-600 rounded-lg font-medium transition">
+🏆 Fino de Aroma (90%)
+</button>
+<button onclick="setQualityPreset('corriente')" class="px-3 py-1.5 bg-cocoa-800 hover:bg-cocoa-700 text-xs text-amber-200 border border-cocoa-600 rounded-lg font-medium transition">
+🌿 Corriente (82%)
+</button>
+<button onclick="setQualityPreset('baba')" class="px-3 py-1.5 bg-cocoa-800 hover:bg-cocoa-700 text-xs text-amber-200 border border-cocoa-600 rounded-lg font-medium transition">
+💧 En Baba (48%)
+</button>
+</div>
+</div>
+
+<!-- Layout 2 Columnas -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+<!-- Columna Izquierda: Parámetros -->
+<div class="lg:col-span-5 space-y-5">
+
+<div class="cocoa-glass-card p-5 rounded-2xl space-y-4">
+<div class="flex items-center justify-between border-b border-cocoa-700/50 pb-3">
+<h3 class="font-bold text-amberGold-400 flex items-center gap-2 text-sm">
+<i class="fa-solid fa-chart-line"></i> 1. Mercado Internacional & TRM
+</h3>
+<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
+TRM AUTO
+</span>
+</div>
+
+<div class="space-y-1.5">
+<div class="flex justify-between items-center text-xs">
+<label for="nyCocoaInput" class="font-semibold text-cocoa-200">
+Cacao Bolsa NY (USD / MT)
+</label>
+<span class="text-amberGold-400 font-bold" id="nyPriceKgUsdHint">$5.24 USD/kg</span>
+</div>
+<div class="relative">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center text-cocoa-400 font-bold">$</span>
+<input type="number" id="nyCocoaInput" value="5244" step="1" oninput="calculateAll()"
+class="w-full bg-cocoa-950/80 border border-cocoa-600/60 rounded-xl py-2.5 pl-8 pr-16 text-white font-bold text-lg focus:outline-none focus:border-amberGold-500 transition">
+<span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-cocoa-400 font-semibold">USD / MT</span>
+</div>
+<input type="range" id="nyCocoaSlider" min="2000" max="12000" value="5244" step="1" oninput="syncInputs('ny')"
+class="w-full h-1.5 bg-cocoa-900 rounded-lg appearance-none cursor-pointer">
+</div>
+
+<div class="space-y-1.5">
+<div class="flex justify-between items-center text-xs">
+<label for="trmInput" class="font-semibold text-cocoa-200">
+Dólar TRM Oficial (COP / USD)
+</label>
+<span class="text-emerald-400 font-medium"><i class="fa-solid fa-circle-check"></i> Superfinanciera</span>
+</div>
+<div class="relative">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center text-cocoa-400 font-bold">$</span>
+<input type="number" id="trmInput" value="4180" step="1" oninput="calculateAll()"
+class="w-full bg-cocoa-950/80 border border-cocoa-600/60 rounded-xl py-2.5 pl-8 pr-16 text-white font-bold text-lg focus:outline-none focus:border-amberGold-500 transition">
+<span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-cocoa-400 font-semibold">COP</span>
+</div>
+<input type="range" id="trmSlider" min="3000" max="5000" value="4180" step="1" oninput="syncInputs('trm')"
+class="w-full h-1.5 bg-cocoa-900 rounded-lg appearance-none cursor-pointer">
+</div>
+</div>
+
+<div class="cocoa-glass-card p-5 rounded-2xl space-y-4">
+<div class="flex items-center justify-between border-b border-cocoa-700/50 pb-3">
+<h3 class="font-bold text-amberGold-400 flex items-center gap-2 text-sm">
+<i class="fa-solid fa-sliders"></i> 2. Factor de Compra Local & Calidad
+</h3>
+</div>
+
+<div class="space-y-2">
+<div class="flex justify-between items-center text-xs">
+<label for="yieldInput" class="font-semibold text-cocoa-200">
+% Reconocimiento Acopio Local
+</label>
+<span class="text-amberGold-400 font-bold text-sm" id="yieldPercentDisplay">84%</span>
+</div>
+<input type="range" id="yieldSlider" min="30" max="100" value="84" step="1" oninput="calculateAll()"
+class="w-full h-2 bg-cocoa-900 rounded-lg appearance-none cursor-pointer">
+</div>
+
+<div class="grid grid-cols-2 gap-3 pt-2">
+<div class="space-y-1">
+<label class="text-xs font-medium text-cocoa-300">Humedad</label>
+<select id="moistureSelect" onchange="calculateAll()" class="w-full bg-cocoa-950 border border-cocoa-700 rounded-lg p-2 text-xs text-cocoa-100 focus:outline-none focus:border-amberGold-500">
+<option value="0">Seco Exportación (≤ 7%)</option>
+<option value="3">Humedad Media (8% - 10%) [-3%]</option>
+<option value="7">Humedad Alta (11% - 14%) [-7%]</option>
+<option value="50">Cacao Fresco / En Baba (-50%)</option>
+</select>
+</div>
+<div class="space-y-1">
+<label class="text-xs font-medium text-cocoa-300">Pasilla / Impureza</label>
+<select id="impuritySelect" onchange="calculateAll()" class="w-full bg-cocoa-950 border border-cocoa-700 rounded-lg p-2 text-xs text-cocoa-100 focus:outline-none focus:border-amberGold-500">
+<option value="0">Sin descuento (0%)</option>
+<option value="2">Pasilla Leve (-2%)</option>
+<option value="5">Pasilla Moderada (-5%)</option>
+<option value="10">Pasilla Alta (-10%)</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="cocoa-glass-card p-5 rounded-2xl space-y-4">
+<div class="flex items-center justify-between border-b border-cocoa-700/50 pb-3">
+<h3 class="font-bold text-amberGold-400 flex items-center gap-2 text-sm">
+<i class="fa-solid fa-boxes-stacked"></i> 3. Calculadora de Cosecha / Lote
+</h3>
+</div>
+
+<div class="grid grid-cols-2 gap-3">
+<div class="space-y-1">
+<label class="text-xs font-medium text-cocoa-200">Cantidad</label>
+<input type="number" id="quantityInput" value="1" min="0.1" step="0.5" oninput="calculateAll()"
+class="w-full bg-cocoa-950 border border-cocoa-700 rounded-xl py-2 px-3 text-white font-bold text-base focus:outline-none focus:border-amberGold-500">
+</div>
+<div class="space-y-1">
+<label class="text-xs font-medium text-cocoa-200">Unidad</label>
+<select id="unitSelect" onchange="calculateAll()" class="w-full bg-cocoa-950 border border-cocoa-700 rounded-xl py-2 px-3 text-xs text-white font-semibold focus:outline-none focus:border-amberGold-500">
+<option value="kg">Kilogramos (kg)</option>
+<option value="carga" selected>Cargas (125 kg)</option>
+<option value="bulto">Bultos (50 kg)</option>
+<option value="ton">Toneladas (1,000 kg)</option>
+</select>
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- Columna Derecha: Resultados y Gráfica -->
+<div class="lg:col-span-7 space-y-5">
+
+<!-- GRÁFICA EN VIVO DE MERCADO -->
+<div class="cocoa-glass-card p-5 rounded-3xl relative overflow-hidden border border-amberGold-500/30 space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
+<h3 class="font-extrabold text-sm text-white tracking-wide uppercase">Tendencia Mercado Cacao NY (ICE)</h3>
+</div>
+<span id="chartTrendBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
++0.00%
+</span>
+</div>
+
+<!-- Contenedor SVG de la Gráfica -->
+<div class="w-full h-44 relative mt-2">
+<svg class="w-full h-full overflow-visible" viewBox="0 0 500 150" preserveAspectRatio="none">
+<defs>
+<linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#f59e0b" stop-opacity="0.4" />
+<stop offset="100%" stop-color="#f59e0b" stop-opacity="0.0" />
+</linearGradient>
+</defs>
+<line x1="0" y1="30" x2="500" y2="30" stroke="rgba(210,168,134,0.08)" stroke-dasharray="4" />
+<line x1="0" y1="75" x2="500" y2="75" stroke="rgba(210,168,134,0.08)" stroke-dasharray="4" />
+<line x1="0" y1="120" x2="500" y2="120" stroke="rgba(210,168,134,0.08)" stroke-dasharray="4" />
+
+<path id="chartAreaPath" fill="url(#chartGradient)" d="" />
+<path id="chartLinePath" fill="none" stroke="#f59e0b" stroke-width="3" class="svg-smooth-path" d="" />
+<circle id="chartLiveDot" cx="0" cy="0" r="6" fill="#34d399" stroke="#ffffff" stroke-width="2" class="live-chart-node" />
+</svg>
+</div>
+
+<div class="flex justify-between items-center text-[11px] text-cocoa-300 pt-1 border-t border-cocoa-700/40">
+<span>Min: <strong id="chartMinPrice" class="text-cocoa-100">$5,240 USD</strong></span>
+<span class="text-amberGold font-semibold">Micro-ticks en tiempo real</span>
+<span>Max: <strong id="chartMaxPrice" class="text-cocoa-100">$5,250 USD</strong></span>
+</div>
+</div>
+
+<!-- CARDA PRINCIPAL DE LIQUIDACIÓN -->
+<div class="cocoa-glass-card p-6 rounded-3xl relative overflow-hidden border-2 border-amberGold-500/40 amber-glow space-y-6">
+<div class="flex items-center justify-between">
+<span class="px-3 py-1 bg-amberGold-500/20 text-amberGold-400 border border-amberGold-500/40 text-xs font-extrabold uppercase tracking-wider rounded-full flex items-center gap-1.5">
+<i class="fa-solid fa-coins"></i> Cotización Liquidación Colombia
+</span>
+<span class="text-xs text-cocoa-300 font-mono" id="lastUpdatedTime">Sincronizando...</span>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div id="cardKgBox" class="bg-cocoa-950/80 border border-cocoa-700/60 rounded-2xl p-4 flex flex-col justify-between space-y-2">
+<div class="flex items-center justify-between text-cocoa-300 text-xs font-medium">
+<span>Precio Venta Kilo Neto</span>
+<i class="fa-solid fa-weight-scale text-amberGold-400"></i>
+</div>
+<div>
+<div class="text-3xl md:text-4xl font-extrabold text-white tracking-tight" id="pricePerKgDisplay">
+$0 <span class="text-sm font-normal text-cocoa-300">COP/kg</span>
+</div>
+<div class="text-xs text-emerald-400 font-semibold mt-1" id="usdPerKgEquivalent">
+≈ $0.00 USD / kg
+</div>
+</div>
+</div>
+
+<div id="cardCargaBox" class="bg-gradient-to-br from-cocoa-800/90 to-cocoa-950 border border-amberGold-500/30 rounded-2xl p-4 flex flex-col justify-between space-y-2">
+<div class="flex items-center justify-between text-amberGold-300 text-xs font-bold">
+<span>Precio por CARGA (125 kg)</span>
+<i class="fa-solid fa-box text-amberGold-400"></i>
+</div>
+<div>
+<div class="text-2xl md:text-3xl font-black cocoa-gradient-text tracking-tight" id="pricePerCargaDisplay">
+$0 <span class="text-xs font-normal text-cocoa-200">COP</span>
+</div>
+<div class="text-xs text-cocoa-300 font-medium mt-1" id="pricePerBultoDisplay">
+Bulto (50kg): $0 COP
+</div>
+</div>
+</div>
+</div>
+
+<div class="bg-cocoa-900/90 border border-cocoa-700/70 p-4 rounded-2xl space-y-2">
+<div class="flex justify-between items-center">
+<span class="text-xs font-bold text-cocoa-200 uppercase tracking-wide">
+Total Cosecha Seleccionada (<span id="lotSummaryLabel">1 Carga / 125 kg</span>)
+</span>
+<span class="text-xs text-amberGold-400 font-bold" id="totalLotUsd">≈ $0.00 USD</span>
+</div>
+<div class="text-3xl font-black text-amberGold-400 flex items-baseline gap-2" id="totalLotCop">
+$0 <span class="text-sm font-semibold text-cocoa-300">COP Total</span>
+</div>
+</div>
+
+<div class="space-y-1 text-xs text-cocoa-300 border-t border-cocoa-700/50 pt-3">
+<div class="flex justify-between">
+<span>Precio Bruto Internacional (Bolsa NY en COP):</span>
+<span id="grossInternationalCop" class="font-semibold text-cocoa-100">$0 COP / kg</span>
+</div>
+<div class="flex justify-between">
+<span>Factor Regional de Pago Local:</span>
+<span id="yieldFactorLabel" class="font-semibold text-cocoa-100">84.0%</span>
+</div>
+<div class="flex justify-between">
+<span>Descuentos Calidad (Humedad/Pasilla):</span>
+<span id="qualityDiscountLabel" class="font-semibold text-amber-400">0.0%</span>
+</div>
+</div>
+
+<button onclick="downloadReceiptImage()" class="w-full py-3 bg-gradient-to-r from-amberGold-600 to-amberGold-500 hover:from-amberGold-500 hover:to-amberGold-400 text-cocoa-950 font-extrabold rounded-xl text-sm transition shadow-lg flex items-center justify-center gap-2">
+<i class="fa-solid fa-receipt"></i> Guardar Recibo como Imagen
+</button>
+</div>
+
+<!-- Tabla de Referencia -->
+<div class="cocoa-glass-card p-5 rounded-2xl space-y-3">
+<h3 class="font-bold text-cocoa-100 text-sm flex items-center gap-2">
+<i class="fa-solid fa-table-list text-amberGold-400"></i> Tabla de Liquidación Rápida
+</h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-xs">
+<div class="bg-cocoa-950/70 p-2.5 rounded-xl border border-cocoa-800">
+<div class="text-cocoa-400">1 Kilogramo</div>
+<div class="font-bold text-amberGold-400 text-sm mt-0.5" id="table1kg">$0 COP</div>
+</div>
+<div class="bg-cocoa-950/70 p-2.5 rounded-xl border border-cocoa-800">
+<div class="text-cocoa-400">1 Bulto (50 kg)</div>
+<div class="font-bold text-amberGold-400 text-sm mt-0.5" id="table50kg">$0 COP</div>
+</div>
+<div class="bg-cocoa-950/70 p-2.5 rounded-xl border border-cocoa-800">
+<div class="text-cocoa-400">1 Carga (125 kg)</div>
+<div class="font-bold text-amberGold-400 text-sm mt-0.5" id="table125kg">$0 COP</div>
+</div>
+<div class="bg-cocoa-950/70 p-2.5 rounded-xl border border-cocoa-800">
+<div class="text-cocoa-400">1 Tonelada (1,000 kg)</div>
+<div class="font-bold text-amberGold-400 text-sm mt-0.5" id="table1000kg">$0M COP</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+</main>
+
+<footer class="border-t border-slate-800 text-center py-6 text-xs text-cocoa-400 mt-12">
+<p class="font-bold text-amberGold">CACAOVALORES &copy; 2026</p>
+<p class="mt-1">VALOR JUSTO · MERCADO TRANSPARENTE</p>
+</footer>
+
+<div id="toastMessage" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-bold transition">
+<i class="fa-solid fa-circle-check text-base"></i>
+<span>Recibo guardado como imagen</span>
+</div>
+
+<!-- SCRIPT PRINCIPAL DE LÓGICA Y DÓLAR AUTOMÁTICO -->
+<script>
+const SUPABASE_URL = 'https://anmkioskzubmpzddisl.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_9bAQgfSRr2pc32uiq_N5Nw_Rg3puS1y';
+let supabaseClient = null;
+
+if (SUPABASE_URL && SUPABASE_KEY) {
+supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
+
+let chartData = Array(20).fill(5244);
+let baseNyPrice = 5244;
+
+function calculateAll(overrideNyPrice = null) {
+const nyUsdMt = overrideNyPrice || parseFloat(document.getElementById('nyCocoaInput').value) || 0;
+const trmCop = parseFloat(document.getElementById('trmInput').value) || 0;
+const yieldPct = parseFloat(document.getElementById('yieldSlider').value) || 84;
+const moistureDisc = parseFloat(document.getElementById('moistureSelect').value) || 0;
+const impurityDisc = parseFloat(document.getElementById('impuritySelect').value) || 0;
+const quantity = parseFloat(document.getElementById('quantityInput').value) || 1;
+const unit = document.getElementById('unitSelect').value;
+
+const grossCopPerKg = (nyUsdMt / 1000) * trmCop;
+const netDiscountFactor = (100 - moistureDisc - impurityDisc) / 100;
+const netCopPerKg = grossCopPerKg * (yieldPct / 100) * netDiscountFactor;
+
+const copPerCarga = netCopPerKg * 125;
+const copPerBulto = netCopPerKg * 50;
+const usdPerKg = trmCop > 0 ? (netCopPerKg / trmCop) : 0;
+
+let totalKg = quantity;
+let unitLabel = "kg";
+if (unit === 'carga') { totalKg = quantity * 125; unitLabel = quantity === 1 ? "Carga" : "Cargas"; }
+else if (unit === 'bulto') { totalKg = quantity * 50; unitLabel = quantity === 1 ? "Bulto" : "Bultos"; }
+else if (unit === 'ton') { totalKg = quantity * 1000; unitLabel = quantity === 1 ? "Tonelada" : "Toneladas"; }
+
+const totalLotCop = netCopPerKg * totalKg;
+const totalLotUsd = trmCop > 0 ? (totalLotCop / trmCop) : 0;
+
+document.getElementById('headerNyPriceDisplay').textContent = `$${nyUsdMt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD/MT`;
+document.getElementById('headerTrmDisplay').textContent = `$${Math.round(trmCop).toLocaleString('es-CO')} COP`;
+document.getElementById('nyPriceKgUsdHint').textContent = `$${(nyUsdMt / 1000).toFixed(2)} USD/kg`;
+document.getElementById('yieldPercentDisplay').textContent = `${yieldPct}%`;
+
+document.getElementById('pricePerKgDisplay').childNodes[0].nodeValue = `$${Math.round(netCopPerKg).toLocaleString('es-CO')} `;
+document.getElementById('usdPerKgEquivalent').textContent = `≈ $${usdPerKg.toFixed(2)} USD / kg`;
+
+document.getElementById('pricePerCargaDisplay').childNodes[0].nodeValue = `$${Math.round(copPerCarga).toLocaleString('es-CO')} `;
+document.getElementById('pricePerBultoDisplay').textContent = `Bulto (50kg): $${Math.round(copPerBulto).toLocaleString('es-CO')} COP`;
+
+document.getElementById('lotSummaryLabel').textContent = `${quantity} ${unitLabel} / ${totalKg.toLocaleString('es-CO')} kg`;
+document.getElementById('totalLotCop').childNodes[0].nodeValue = `$${Math.round(totalLotCop).toLocaleString('es-CO')} `;
+document.getElementById('totalLotUsd').textContent = `≈ $${totalLotUsd.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD`;
+
+document.getElementById('grossInternationalCop').textContent = `$${Math.round(grossCopPerKg).toLocaleString('es-CO')} COP / kg`;
+document.getElementById('yieldFactorLabel').textContent = `${yieldPct.toFixed(1)}%`;
+document.getElementById('qualityDiscountLabel').textContent = `${(moistureDisc + impurityDisc).toFixed(1)}%`;
+
+document.getElementById('table1kg').textContent = `$${Math.round(netCopPerKg).toLocaleString('es-CO')} COP`;
+document.getElementById('table50kg').textContent = `$${Math.round(copPerBulto).toLocaleString('es-CO')} COP`;
+document.getElementById('table125kg').textContent = `$${Math.round(copPerCarga).toLocaleString('es-CO')} COP`;
+document.getElementById('table1000kg').textContent = `$${(netCopPerKg * 1000 / 1000000).toFixed(2)}M COP`;
+}
+
+async function fetchLiveTrmDirectly() {
+try {
+const res = await fetch('https://co.dolarapi.com/v1/trm');
+const data = await res.json();
+if (data && data.valor) {
+const trmVal = Math.round(data.valor);
+document.getElementById('trmInput').value = trmVal;
+document.getElementById('trmSlider').value = trmVal;
+calculateAll();
+}
+} catch (err) {
+console.log("Cargando TRM alternativa...", err);
+}
+}
+
+async function loadLatestFromSupabase() {
+if (!supabaseClient) return;
+try {
+const { data, error } = await supabaseClient
+.from('precios')
+.select('*')
+.order('created_at', { ascending: false })
+.limit(1);
+
+if (data && data.length > 0) {
+const latest = data[0];
+if (latest.precio_ny) {
+document.getElementById('nyCocoaInput').value = latest.precio_ny;
+document.getElementById('nyCocoaSlider').value = latest.precio_ny;
+baseNyPrice = latest.precio_ny;
+}
+if (latest.trm) {
+document.getElementById('trmInput').value = latest.trm;
+document.getElementById('trmSlider').value = latest.trm;
+}
+document.getElementById('lastUpdatedTime').textContent = `Actualizado: ${new Date(latest.created_at || Date.now()).toLocaleTimeString('es-CO')}`;
+calculateAll();
+}
+} catch (e) {
+console.error("Error leyendo Supabase:", e);
+}
+}
+
+function updateSVGChart() {
+const min = Math.min(...chartData) - 5;
+const max = Math.max(...chartData) + 5;
+const range = max - min || 1;
+const width = 500;
+const height = 150;
+const step = width / (chartData.length - 1);
+
+let pathD = "";
+let areaD = `M 0,${height} `;
+
+chartData.forEach((val, index) => {
+const x = index * step;
+const y = height - ((val - min) / range) * (height - 30) - 15;
+if (index === 0) {
+pathD += `M ${x},${y} `;
+areaD += `L ${x},${y} `;
+} else {
+pathD += `L ${x},${y} `;
+areaD += `L ${x},${y} `;
+}
+if (index === chartData.length - 1) {
+const dot = document.getElementById('chartLiveDot');
+dot.setAttribute('cx', x);
+dot.setAttribute('cy', y);
+}
+});
+
+areaD += `L ${width},${height} Z`;
+
+document.getElementById('chartLinePath').setAttribute('d', pathD);
+document.getElementById('chartAreaPath').setAttribute('d', areaD);
+
+document.getElementById('chartMinPrice').textContent = `$${Math.round(min + 5)} USD`;
+document.getElementById('chartMaxPrice').textContent = `$${Math.round(max - 5)} USD`;
+
+const diff = chartData[chartData.length - 1] - chartData[0];
+const pct = ((diff / chartData[0]) * 100).toFixed(2);
+const badge = document.getElementById('chartTrendBadge');
+
+if (diff >= 0) {
+badge.textContent = `+${pct}%`;
+badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+} else {
+badge.textContent = `${pct}%`;
+badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30";
+}
+}
+
+function startLiveMicroTicks() {
+setInterval(() => {
+baseNyPrice = parseFloat(document.getElementById('nyCocoaInput').value) || 5244;
+const delta = (Math.random() - 0.49) * (baseNyPrice * 0.0012);
+const livePrice = baseNyPrice + delta;
+
+chartData.shift();
+chartData.push(livePrice);
+
+requestAnimationFrame(() => {
+calculateAll(livePrice);
+updateSVGChart();
+});
+}, 1500);
+}
+
+function syncInputs(type) {
+if (type === 'ny') document.getElementById('nyCocoaInput').value = document.getElementById('nyCocoaSlider').value;
+else if (type === 'trm') document.getElementById('trmInput').value = document.getElementById('trmSlider').value;
+calculateAll();
+}
+
+function setupSupabaseRealtime() {
+if (!supabaseClient) return;
+
+supabaseClient
+.channel('public:precios')
+.on('postgres_changes', { event: '*', schema: 'public', table: 'precios' }, payload => {
+const row = payload.new;
+if (row && row.precio_ny) {
+document.getElementById('nyCocoaInput').value = row.precio_ny;
+document.getElementById('nyCocoaSlider').value = row.precio_ny;
+baseNyPrice = row.precio_ny;
+}
+if (row && row.trm) {
+document.getElementById('trmInput').value = row.trm;
+document.getElementById('trmSlider').value = row.trm;
+}
+calculateAll();
+document.getElementById('lastUpdatedTime').textContent = `Sincronizado: ${new Date().toLocaleTimeString('es-CO')}`;
+})
+.subscribe();
+}
+
+function triggerManualSync() {
+const icon = document.getElementById('syncIcon');
+icon.classList.add('animate-spin');
+fetchLiveTrmDirectly();
+loadLatestFromSupabase();
+setTimeout(() => icon.classList.remove('animate-spin'), 600);
+}
+
+function onRegionChange() {
+const val = document.getElementById('regionSelect').value;
+const slider = document.getElementById('yieldSlider');
+const presets = { santander: 84, huila: 83, arauca: 82, tumaco: 86, antioquia: 82, tolima: 81 };
+if (presets[val]) slider.value = presets[val];
+calculateAll();
+}
+
+function setQualityPreset(type) {
+const slider = document.getElementById('yieldSlider');
+const moist = document.getElementById('moistureSelect');
+const imp = document.getElementById('impuritySelect');
+
+if (type === 'fino') { slider.value = 90; moist.value = 0; imp.value = 0; }
+else if (type === 'corriente') { slider.value = 82; moist.value = 0; imp.value = 0; }
+else if (type === 'baba') { slider.value = 48; moist.value = 50; imp.value = 0; }
+
+calculateAll();
+}
+
+function showToast(msg) {
+const toast = document.getElementById('toastMessage');
+toast.querySelector('span').textContent = msg;
+toast.classList.remove('hidden');
+setTimeout(() => toast.classList.add('hidden'), 2800);
+}
+
+function drawReceiptDashedLine(ctx, y, width) {
+ctx.save();
+ctx.strokeStyle = '#cbd5e1';
+ctx.lineWidth = 2;
+ctx.setLineDash([8, 6]);
+ctx.beginPath();
+ctx.moveTo(44, y);
+ctx.lineTo(width - 44, y);
+ctx.stroke();
+ctx.restore();
+}
+
+function drawReceiptRow(ctx, label, value, y, width, bold = false, valueColor = '#1e293b') {
+ctx.fillStyle = '#475569';
+ctx.font = bold ? '700 21px "Plus Jakarta Sans", sans-serif' : '500 20px "Plus Jakarta Sans", sans-serif';
+ctx.textAlign = 'left';
+ctx.fillText(label, 48, y);
+
+ctx.fillStyle = valueColor;
+ctx.font = bold ? '800 22px "Plus Jakarta Sans", sans-serif' : '700 20px "Plus Jakarta Sans", sans-serif';
+ctx.textAlign = 'right';
+ctx.fillText(value, width - 48, y);
+}
+
+function downloadReceiptImage() {
+const canvas = document.createElement('canvas');
+const width = 760;
+const height = 1120;
+canvas.width = width;
+canvas.height = height;
+const ctx = canvas.getContext('2d');
+
+// Fondo exterior oscuro cacao
+ctx.fillStyle = '#170905';
+ctx.fillRect(0, 0, width, height);
+
+// Tarjeta de recibo estilo tirilla
+const cardX = 24;
+const cardY = 24;
+const cardW = width - 48;
+const cardH = height - 48;
+ctx.fillStyle = '#fffdf9';
+ctx.beginPath();
+ctx.roundRect(cardX, cardY, cardW, cardH, 24);
+ctx.fill();
+
+// Franja superior color cacao con acento dorado
+ctx.fillStyle = '#361913';
+ctx.beginPath();
+ctx.roundRect(cardX, cardY, cardW, 210, [24, 24, 0, 0]);
+ctx.fill();
+
+ctx.fillStyle = '#f59e0b';
+ctx.fillRect(cardX, cardY + 210, cardW, 6);
+
+// Logo circular en el recibo
+const logoImg = document.getElementById('brandLogoImg');
+const logoCenterX = width / 2;
+const logoCenterY = 102;
+const logoRadius = 46;
+
+ctx.save();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.arc(logoCenterX, logoCenterY, logoRadius + 4, 0, Math.PI * 2);
+ctx.fill();
+
+if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+try {
+ctx.beginPath();
+ctx.arc(logoCenterX, logoCenterY, logoRadius, 0, Math.PI * 2);
+ctx.clip();
+ctx.drawImage(logoImg, logoCenterX - logoRadius, logoCenterY - logoRadius, logoRadius * 2, logoRadius * 2);
+} catch (e) {}
+}
+ctx.restore();
+
+// Encabezado del recibo
+ctx.textAlign = 'center';
+ctx.fillStyle = '#ffffff';
+ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+ctx.fillText('CACAOVALORES', width / 2, 182);
+
+ctx.fillStyle = '#fbbf24';
+ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+ctx.fillText('COMPROBANTE DE LIQUIDACIÓN DE CACAO', width / 2, 208);
+
+// Datos capturados del formulario
+const now = new Date();
+const fechaStr = now.toLocaleDateString('es-CO', { year: 'numeric', month: '2-digit', day: '2-digit' });
+const horaStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+const regionSelect = document.getElementById('regionSelect');
+const regionText = regionSelect.options[regionSelect.selectedIndex].text.split('[')[0].trim();
+
+const nyVal = document.getElementById('headerNyPriceDisplay').textContent.trim();
+const trmVal = document.getElementById('headerTrmDisplay').textContent.trim();
+const yieldVal = document.getElementById('yieldFactorLabel').textContent.trim();
+const discountVal = document.getElementById('qualityDiscountLabel').textContent.trim();
+const kiloVal = document.getElementById('pricePerKgDisplay').innerText.replace(/\s+/g, ' ').trim();
+const bultoVal = document.getElementById('table50kg').textContent.trim();
+const cargaVal = document.getElementById('table125kg').textContent.trim();
+const lotSummary = document.getElementById('lotSummaryLabel').textContent.trim();
+const totalLotCop = document.getElementById('totalLotCop').innerText.replace(/\s+/g, ' ').trim();
+const totalLotUsd = document.getElementById('totalLotUsd').textContent.trim();
+
+let y = 278;
+drawReceiptRow(ctx, 'Fecha y Hora:', `${fechaStr} · ${horaStr}`, y, width);
+y += 38;
+drawReceiptRow(ctx, 'Región:', regionText.length > 28 ? regionText.slice(0, 28) + '...' : regionText, y, width);
+
+y += 32;
+drawReceiptDashedLine(ctx, y, width);
+
+y += 42;
+drawReceiptRow(ctx, 'Bolsa NY (ICE):', nyVal, y, width);
+y += 38;
+drawReceiptRow(ctx, 'TRM Dólar Oficial:', trmVal, y, width);
+y += 38;
+drawReceiptRow(ctx, 'Reconocimiento Local:', yieldVal, y, width);
+y += 38;
+drawReceiptRow(ctx, 'Desc. Humedad/Pasilla:', discountVal, y, width, false, '#b45309');
+
+y += 32;
+drawReceiptDashedLine(ctx, y, width);
+
+y += 44;
+drawReceiptRow(ctx, 'Precio Kilo Neto:', kiloVal, y, width, true, '#1e0c08');
+y += 40;
+drawReceiptRow(ctx, 'Precio Bulto (50 kg):', bultoVal, y, width, false, '#334155');
+y += 40;
+drawReceiptRow(ctx, 'Precio Carga (125 kg):', cargaVal, y, width, true, '#8c4528');
+
+y += 34;
+drawReceiptDashedLine(ctx, y, width);
+
+// Caja destacada de Total Cosecha
+y += 30;
+ctx.fillStyle = '#fef3c7';
+ctx.strokeStyle = '#f59e0b';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.roundRect(44, y, width - 88, 155, 16);
+ctx.fill();
+ctx.stroke();
+
+ctx.textAlign = 'center';
+ctx.fillStyle = '#78350f';
+ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+ctx.fillText(`TOTAL COSECHA (${lotSummary.toUpperCase()})`, width / 2, y + 38);
+
+ctx.fillStyle = '#1e0c08';
+ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+ctx.fillText(totalLotCop, width / 2, y + 92);
+
+ctx.fillStyle = '#047857';
+ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+ctx.fillText(totalLotUsd, width / 2, y + 130);
+
+// Pie del recibo
+y += 195;
+drawReceiptDashedLine(ctx, y, width);
+
+ctx.textAlign = 'center';
+ctx.fillStyle = '#64748b';
+ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+ctx.fillText('VALOR JUSTO · MERCADO TRANSPARENTE', width / 2, y + 38);
+
+ctx.fillStyle = '#94a3b8';
+ctx.font = '500 13px "Plus Jakarta Sans", sans-serif';
+ctx.fillText('Generado automáticamente por Cacaovalores', width / 2, y + 64);
+
+// Descargar como PNG
+const link = document.createElement('a');
+const fileStamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+link.download = `Recibo-Cacaovalores-${fileStamp}.png`;
+link.href = canvas.toDataURL('image/png');
+link.click();
+
+showToast('Recibo guardado como imagen');
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+await Promise.allSettled([
+fetchLiveTrmDirectly(),
+loadLatestFromSupabase()
+]);
+calculateAll();
+updateSVGChart();
+setupSupabaseRealtime();
+startLiveMicroTicks();
+});
+</script>
 </body>
 </html>
