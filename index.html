@@ -122,7 +122,7 @@ CACAOVALORES
 <div class="flex items-center gap-2 bg-cocoa-900/90 border border-cocoa-700/50 px-3 py-1.5 rounded-full text-xs">
 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
 <span class="text-cocoa-200 font-medium">NY ICE (CC):</span>
-<span id="headerNyPriceDisplay" class="font-bold text-amberGold-400">Cargando...</span>
+<span id="headerNyPriceDisplay" class="font-bold text-amberGold-400">Conectando...</span>
 </div>
 
 <div class="flex items-center gap-2 bg-cocoa-900/90 border border-cocoa-700/50 px-3 py-1.5 rounded-full text-xs">
@@ -329,7 +329,7 @@ class="w-full bg-cocoa-950 border border-cocoa-700 rounded-xl py-2 px-3 text-whi
 
 <div class="flex justify-between items-center text-[11px] text-cocoa-300 pt-1 border-t border-cocoa-700/40">
 <span>Min: <strong id="chartMinPrice" class="text-cocoa-100">--</strong></span>
-<span id="chartSourceLabel" class="text-amberGold font-semibold">Cargando mercado NY...</span>
+<span id="chartSourceLabel" class="text-amberGold font-semibold">Conectando con Bolsa ICE NY (CC=F)...</span>
 <span>Max: <strong id="chartMaxPrice" class="text-cocoa-100">--</strong></span>
 </div>
 </div>
@@ -478,7 +478,7 @@ const totalLotUsd = trmCop > 0 ? (totalLotCop / trmCop) : 0;
 
 document.getElementById('headerNyPriceDisplay').textContent = nyUsdMt > 0
 ? `$${nyUsdMt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD/MT`
-: 'Ejecuta Action en GitHub';
+: 'Conectando...';
 document.getElementById('headerTrmDisplay').textContent = trmCop > 0
 ? `$${Math.round(trmCop).toLocaleString('es-CO')} COP`
 : 'Cargando...';
@@ -505,9 +505,101 @@ document.getElementById('table125kg').textContent = `$${Math.round(copPerCarga).
 document.getElementById('table1000kg').textContent = `$${(netCopPerKg * 1000 / 1000000).toFixed(2)}M COP`;
 }
 
+function applyRealCocoaData(price, historyPoints, sourceLabel) {
+const numericPrice = parseFloat(price);
+if (!numericPrice || isNaN(numericPrice) || numericPrice <= 0) return false;
+
+document.getElementById('nyCocoaInput').value = numericPrice.toFixed(2);
+document.getElementById('nyCocoaSlider').value = Math.round(numericPrice);
+document.getElementById('chartSourceLabel').textContent = sourceLabel;
+
+const now = new Date();
+document.getElementById('lastUpdatedTime').textContent = `Bolsa NY: ${now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`;
+
+if (Array.isArray(historyPoints) && historyPoints.length >= 2) {
+chartData = historyPoints;
+} else {
+chartData = [numericPrice, numericPrice];
+}
+
+updateSVGChart();
+calculateAll();
+return true;
+}
+
+async function fetchWithTimeout(url, ms = 5000) {
+const controller = new AbortController();
+const id = setTimeout(() => controller.abort(), ms);
+try {
+const res = await fetch(url, { signal: controller.signal });
+clearTimeout(id);
+if (!res.ok) throw new Error('HTTP ' + res.status);
+return res;
+} catch (e) {
+clearTimeout(id);
+throw e;
+}
+}
+
+async function fetchYahooViaProxy(proxyBuilder) {
+const target = 'https://query1.finance.yahoo.com/v8/finance/chart/CC=F?interval=15m&range=5d';
+const res = await fetchWithTimeout(proxyBuilder(target), 5500);
+const json = await res.json();
+const result = json?.chart?.result?.[0];
+if (!result) throw new Error('Sin datos Yahoo');
+
+const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => typeof v === 'number' && !isNaN(v) && v > 0);
+const price = result.meta?.regularMarketPrice || closes[closes.length - 1];
+if (!price || price <= 0) throw new Error('Precio inválido');
+
+return {
+price: Number(price),
+history: closes.slice(-30),
+source: 'Cotización Real ICE NY (CC=F)'
+};
+}
+
+async function fetchStooqViaProxy(proxyBuilder) {
+const target = 'https://stooq.com/q/l/?s=cc.f&f=sd2t2ohlcv&h&e=csv';
+const res = await fetchWithTimeout(proxyBuilder(target), 5500);
+const csv = await res.text();
+const lines = csv.trim().split('\n');
+if (lines.length < 2) throw new Error('CSV vacío');
+
+const cols = lines[1].split(',');
+const openP = parseFloat(cols[3]);
+const highP = parseFloat(cols[4]);
+const lowP = parseFloat(cols[5]);
+const closeP = parseFloat(cols[6]);
+if (isNaN(closeP) || closeP <= 0) throw new Error('Precio Stooq inválido');
+
+return {
+price: closeP,
+history: [openP || closeP, lowP || closeP, highP || closeP, closeP],
+source: 'Cotización Real ICE NY (CC.F)'
+};
+}
+
+// Carrera en paralelo: la primera fuente real que responda actualiza todo al instante
+async function fetchLiveCocoaParallel() {
+try {
+const winner = await Promise.any([
+fetchYahooViaProxy(u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`),
+fetchYahooViaProxy(u => `https://corsproxy.io/?${encodeURIComponent(u)}`),
+fetchYahooViaProxy(u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`),
+fetchStooqViaProxy(u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`),
+fetchStooqViaProxy(u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`)
+]);
+applyRealCocoaData(winner.price, winner.history, winner.source);
+} catch (err) {
+document.getElementById('headerNyPriceDisplay').textContent = 'Sin señal bolsa';
+document.getElementById('chartSourceLabel').textContent = 'Reintentando conexión con Bolsa ICE NY...';
+}
+}
+
 async function fetchLiveTrmDirectly() {
 try {
-const res = await fetch('https://co.dolarapi.com/v1/trm');
+const res = await fetchWithTimeout('https://co.dolarapi.com/v1/trm', 5000);
 const data = await res.json();
 if (data && data.valor) {
 const trmVal = Math.round(data.valor);
@@ -516,43 +608,6 @@ document.getElementById('trmSlider').value = trmVal;
 calculateAll();
 }
 } catch (err) {}
-}
-
-async function loadFromLocalJson() {
-try {
-const res = await fetch(`./precio.json?t=${Date.now()}`);
-if (!res.ok) throw new Error('Aún no existe precio.json');
-const data = await res.json();
-
-if (data.precio_ny && parseFloat(data.precio_ny) > 0) {
-const price = parseFloat(data.precio_ny);
-document.getElementById('nyCocoaInput').value = price.toFixed(2);
-document.getElementById('nyCocoaSlider').value = Math.round(price);
-document.getElementById('chartSourceLabel').textContent = 'Cotización Real ICE NY (CC=F)';
-
-if (Array.isArray(data.historial) && data.historial.length > 0) {
-chartData = data.historial.map(Number).filter(n => !isNaN(n) && n > 0);
-if (chartData.length === 1) chartData.push(chartData[0]);
-updateSVGChart();
-}
-
-if (data.actualizado) {
-const d = new Date(data.actualizado);
-document.getElementById('lastUpdatedTime').textContent = `Bolsa NY: ${d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`;
-}
-}
-
-if (data.trm && (!document.getElementById('trmInput').value || parseFloat(document.getElementById('trmInput').value) === 0)) {
-const trmVal = Math.round(parseFloat(data.trm));
-document.getElementById('trmInput').value = trmVal;
-document.getElementById('trmSlider').value = trmVal;
-}
-
-calculateAll();
-} catch (e) {
-document.getElementById('chartSourceLabel').textContent = 'Corre el workflow en GitHub Actions para crear precio.json';
-calculateAll();
-}
 }
 
 function updateSVGChart() {
@@ -618,7 +673,10 @@ calculateAll();
 }
 
 async function syncMarketData() {
-await Promise.allSettled([fetchLiveTrmDirectly(), loadFromLocalJson()]);
+await Promise.allSettled([
+fetchLiveTrmDirectly(),
+fetchLiveCocoaParallel()
+]);
 }
 
 async function triggerManualSync() {
@@ -829,7 +887,7 @@ showToast('Recibo guardado como imagen');
 
 window.addEventListener('DOMContentLoaded', () => {
 syncMarketData();
-setInterval(syncMarketData, 60000);
+setInterval(syncMarketData, 30000);
 });
 </script>
 </body>
