@@ -30,7 +30,9 @@ def get_real_trm_colombia():
         with urllib.request.urlopen(req, timeout=10) as response:
             data = json.loads(response.read().decode())
             if 'valor' in data:
-                return float(data['valor'])
+                trm_val = float(data['valor'])
+                print(f"TRM obtenida de dolarapi: ${trm_val} COP")
+                return trm_val
     except Exception as e:
         print(f"Error consultando dolarapi: {e}")
 
