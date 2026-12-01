@@ -6,7 +6,7 @@ import json
 SUPABASE_URL = "https://anmkioskzubmpzddisl.supabase.co"
 SUPABASE_KEY = "sb_publishable_9bAQgfSRr2pc32uiq_N5Nw_Rg3puS1y"
 
-# Tu clave de Twelve Data
+# Clave opcional de Twelve Data (respaldo)
 TWELVE_DATA_API_KEY = os.environ.get("TWELVE_DATA_API_KEY", "")
 
 def get_real_trm_colombia():
@@ -34,32 +34,47 @@ def get_real_trm_colombia():
     except Exception as e:
         print(f"Error consultando dolarapi: {e}")
 
-    return 4180.0  # Valor de respaldo seguro
+    return None
 
 def get_ny_cocoa_price():
-    """Obtiene el precio del Cacao en NY (ICE Futures) desde Twelve Data"""
-    if not TWELVE_DATA_API_KEY:
-        print("Aviso: No hay TWELVE_DATA_API_KEY configurada.")
-        return 5244.0
-
+    """Obtiene el precio real del Cacao en NY (ICE Futures CC=F)"""
+    # 1. Fuente principal gratuita y en vivo: ICE Cocoa Futures (CC=F)
     try:
-        url = f"https://api.twelvedata.com/price?symbol=CC&apikey={TWELVE_DATA_API_KEY}"
+        url = "https://query1.finance.yahoo.com/v8/finance/chart/CC=F?interval=1m&range=1d"
         req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
         with urllib.request.urlopen(req, timeout=10) as response:
             data = json.loads(response.read().decode())
-            if "price" in data:
-                price = float(data["price"])
-                print(f"Precio Cacao NY obtenido: ${price} USD/MT")
+            result = data["chart"]["result"][0]
+            price = result["meta"].get("regularMarketPrice")
+            if price and float(price) > 0:
+                price = round(float(price), 2)
+                print(f"Precio real Cacao NY (ICE CC=F) obtenido: ${price} USD/MT")
                 return price
-            else:
-                print(f"Respuesta Twelve Data: {data}")
     except Exception as e:
-        print(f"Error consultando Twelve Data: {e}")
+        print(f"Error consultando ICE CC=F: {e}")
 
-    return 5244.0
+    # 2. Respaldo opcional con Twelve Data si hay API Key
+    if TWELVE_DATA_API_KEY:
+        try:
+            url = f"https://api.twelvedata.com/price?symbol=CC&apikey={TWELVE_DATA_API_KEY}"
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=10) as response:
+                data = json.loads(response.read().decode())
+                if "price" in data:
+                    price = round(float(data["price"]), 2)
+                    print(f"Precio Cacao NY (Twelve Data): ${price} USD/MT")
+                    return price
+        except Exception as e:
+            print(f"Error consultando Twelve Data: {e}")
+
+    return None
 
 def save_to_supabase(precio_ny, trm):
-    """Guarda la cotización en Supabase"""
+    """Guarda la cotización real en Supabase"""
+    if precio_ny is None or trm is None:
+        print("⚠️ No se guardó en Supabase porque faltó un dato real (evitando datos falsos).")
+        return
+
     try:
         url = f"{SUPABASE_URL}/rest/v1/precios"
         headers = {
@@ -75,7 +90,7 @@ def save_to_supabase(precio_ny, trm):
 
         req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
         with urllib.request.urlopen(req) as response:
-            print("✅ Cotización real guardada con éxito en Supabase.")
+            print(f"✅ Cotización real guardada con éxito en Supabase: NY=${precio_ny} | TRM=${trm}")
     except Exception as e:
         print(f"❌ Error guardando en Supabase: {e}")
 
