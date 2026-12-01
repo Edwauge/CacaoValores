@@ -545,15 +545,34 @@ console.error("Error obteniendo TRM oficial:", err);
 }
 }
 
-async function fetchLiveCocoaFromExchange() {
+async function fetchWithTimeout(url, ms = 4500) {
+const controller = new AbortController();
+const timer = setTimeout(() => controller.abort(), ms);
 try {
-const yahooUrl = 'https://query1.finance.yahoo.com/v8/finance/chart/CC=F?interval=15m&range=5d';
-const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`;
-const res = await fetch(proxyUrl);
-const json = await res.json();
+const response = await fetch(url, { signal: controller.signal });
+clearTimeout(timer);
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+return await response.json();
+} catch (err) {
+clearTimeout(timer);
+throw err;
+}
+}
 
+// Consulta directa multi-ruta compatible con celulares y todos los navegadores
+async function fetchLiveCocoaFromExchange() {
+const yahooUrl = 'https://query1.finance.yahoo.com/v8/finance/chart/CC=F?interval=15m&range=5d';
+const routes = [
+`https://corsproxy.io/?${encodeURIComponent(yahooUrl)}`,
+`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(yahooUrl)}`,
+`https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`
+];
+
+for (const proxyUrl of routes) {
+try {
+const json = await fetchWithTimeout(proxyUrl, 4500);
 const result = json?.chart?.result?.[0];
-if (!result) return false;
+if (!result) continue;
 
 const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => typeof v === 'number' && !isNaN(v));
 const marketPrice = result.meta?.regularMarketPrice || closes[closes.length - 1];
@@ -564,16 +583,18 @@ chartData = closes.slice(-30);
 updateSVGChart();
 }
 
-if (marketPrice) {
+if (marketPrice && marketPrice > 0) {
 setNyMarketPrice(marketPrice, marketTime, 'Cotización Real ICE NY (CC=F)');
 return true;
 }
 } catch (e) {
-console.warn("Respaldo directo ICE NY no disponible, usando historial Supabase:", e);
+continue;
+}
 }
 return false;
 }
 
+// Carga directa desde Supabase (sin CORS, instantánea en móviles)
 async function loadHistoryFromSupabase() {
 if (!supabaseClient) return false;
 try {
@@ -597,7 +618,7 @@ updateSVGChart();
 }
 
 const latest = data[0];
-if (latest.precio_ny) {
+if (latest.precio_ny && parseFloat(latest.precio_ny) > 0) {
 setNyMarketPrice(latest.precio_ny, latest.created_at, 'Sincronizado ICE NY · Supabase');
 }
 if (latest.trm && (!document.getElementById('trmInput').value || parseFloat(document.getElementById('trmInput').value) === 0)) {
@@ -706,9 +727,8 @@ icon.classList.add('animate-spin');
 
 await Promise.allSettled([
 fetchLiveTrmDirectly(),
-fetchLiveCocoaFromExchange().then(ok => {
-if (!ok) return loadHistoryFromSupabase();
-})
+loadHistoryFromSupabase(),
+fetchLiveCocoaFromExchange()
 ]);
 
 setTimeout(() => icon.classList.remove('animate-spin'), 600);
@@ -914,12 +934,12 @@ showToast('Recibo guardado como imagen');
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-await fetchLiveTrmDirectly();
+await Promise.allSettled([
+fetchLiveTrmDirectly(),
+loadHistoryFromSupabase()
+]);
 
-const liveOk = await fetchLiveCocoaFromExchange();
-if (!liveOk) {
-await loadHistoryFromSupabase();
-}
+await fetchLiveCocoaFromExchange();
 
 calculateAll();
 setupSupabaseRealtime();
