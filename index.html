@@ -40,12 +40,11 @@ sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
 }
 </script>
 
-<!-- Google Fonts, FontAwesome & Supabase JS -->
+<!-- Google Fonts & FontAwesome -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 body {
@@ -448,11 +447,10 @@ $0 <span class="text-sm font-semibold text-cocoa-300">COP Total</span>
 <span>Recibo guardado como imagen</span>
 </div>
 
-<!-- SCRIPT PRINCIPAL: LECTURA DIRECTA DESDE SUPABASE (100% COMPATIBLE CON CUALQUIER NAVEGADOR Y MÓVIL) -->
 <script>
+// Revisa en Supabase -> Project Settings -> API que esta URL sea idéntica
 const SUPABASE_URL = 'https://anmkioskzubmpzddisl.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_9bAQgfSRr2pc32uiq_N5Nw_Rg3puS1y';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let chartData = [];
 
@@ -484,7 +482,7 @@ const totalLotUsd = trmCop > 0 ? (totalLotCop / trmCop) : 0;
 
 document.getElementById('headerNyPriceDisplay').textContent = nyUsdMt > 0
 ? `$${nyUsdMt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD/MT`
-: 'Sin datos en BD';
+: 'Conectando...';
 document.getElementById('headerTrmDisplay').textContent = trmCop > 0
 ? `$${Math.round(trmCop).toLocaleString('es-CO')} COP`
 : 'Cargando...';
@@ -511,7 +509,7 @@ document.getElementById('table125kg').textContent = `$${Math.round(copPerCarga).
 document.getElementById('table1000kg').textContent = `$${(netCopPerKg * 1000 / 1000000).toFixed(2)}M COP`;
 }
 
-function setNyMarketPrice(price, timestamp = null, sourceText = 'ICE Futures US · Sincronizado') {
+function setNyMarketPrice(price, timestamp = null, sourceText = 'ICE Futures US · Real') {
 const numericPrice = parseFloat(price);
 if (!numericPrice || isNaN(numericPrice)) return;
 
@@ -522,6 +520,9 @@ document.getElementById('chartSourceLabel').textContent = sourceText;
 if (timestamp) {
 const dateObj = new Date(timestamp);
 document.getElementById('lastUpdatedTime').textContent = `Bolsa NY: ${dateObj.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`;
+} else {
+const now = new Date();
+document.getElementById('lastUpdatedTime').textContent = `Bolsa NY: ${now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`;
 }
 calculateAll();
 }
@@ -536,34 +537,24 @@ document.getElementById('trmInput').value = trmVal;
 document.getElementById('trmSlider').value = trmVal;
 calculateAll();
 }
-} catch (err) {
-console.error("Error TRM:", err);
-}
+} catch (err) {}
 }
 
-async function loadFromSupabase() {
+// 1. Intenta leer REST API directa de Supabase (sin librería externa)
+async function loadFromSupabaseREST() {
 try {
-const { data, error } = await supabaseClient
-.from('precios')
-.select('*')
-.order('created_at', { ascending: false })
-.limit(30);
-
-if (error) {
-document.getElementById('chartSourceLabel').textContent = `Error Supabase: ${error.message}`;
-return;
+const res = await fetch(`${SUPABASE_URL}/rest/v1/precios?select=*&order=created_at.desc&limit=30`, {
+headers: {
+'apikey': SUPABASE_KEY,
+'Authorization': `Bearer ${SUPABASE_KEY}`
 }
-
-if (!data || data.length === 0) {
-document.getElementById('chartSourceLabel').textContent = 'Ejecuta sync.py en GitHub Actions para cargar el primer dato';
-return;
-}
+});
+if (!res.ok) return false;
+const data = await res.json();
+if (!Array.isArray(data) || data.length === 0) return false;
 
 const ordered = [...data].reverse();
-const realPrices = ordered
-.map(row => parseFloat(row.precio_ny))
-.filter(val => !isNaN(val) && val > 0);
-
+const realPrices = ordered.map(r => parseFloat(r.precio_ny)).filter(v => !isNaN(v) && v > 0);
 if (realPrices.length > 0) {
 chartData = realPrices.length === 1 ? [realPrices[0], realPrices[0]] : realPrices;
 updateSVGChart();
@@ -571,16 +562,43 @@ updateSVGChart();
 
 const latest = data[0];
 if (latest.precio_ny && parseFloat(latest.precio_ny) > 0) {
-setNyMarketPrice(latest.precio_ny, latest.created_at, 'Cotización Real ICE NY · Sincronizada');
+setNyMarketPrice(latest.precio_ny, latest.created_at, 'Cotización Real ICE NY · Supabase');
+return true;
 }
-if (latest.trm && (!document.getElementById('trmInput').value || parseFloat(document.getElementById('trmInput').value) === 0)) {
-document.getElementById('trmInput').value = latest.trm;
-document.getElementById('trmSlider').value = latest.trm;
-calculateAll();
+} catch (e) {}
+return false;
 }
-} catch (e) {
-document.getElementById('chartSourceLabel').textContent = 'Error de red leyendo Supabase';
+
+// 2. Respaldo directo en vivo desde Stooq (CC.F) si Supabase falla en algún dispositivo
+async function fetchFromStooqFallback() {
+const stooqUrl = 'https://stooq.com/q/l/?s=cc.f&f=sd2t2ohlcv&h&e=csv';
+const proxies = [
+`https://api.allorigins.win/raw?url=${encodeURIComponent(stooqUrl)}`,
+`https://corsproxy.io/?${encodeURIComponent(stooqUrl)}`
+];
+
+for (const url of proxies) {
+try {
+const res = await fetch(url);
+if (!res.ok) continue;
+const csv = await res.text();
+const lines = csv.trim().split('\n');
+if (lines.length >= 2) {
+const cols = lines[1].split(',');
+const openP = parseFloat(cols[3]);
+const highP = parseFloat(cols[4]);
+const lowP = parseFloat(cols[5]);
+const closeP = parseFloat(cols[6]);
+if (!isNaN(closeP) && closeP > 0) {
+chartData = [openP || closeP, lowP || closeP, highP || closeP, closeP];
+updateSVGChart();
+setNyMarketPrice(closeP, null, 'Cotización Real ICE NY (CC.F)');
+return true;
 }
+}
+} catch (e) {}
+}
+return false;
 }
 
 function updateSVGChart() {
@@ -645,33 +663,23 @@ else if (type === 'trm') document.getElementById('trmInput').value = document.ge
 calculateAll();
 }
 
-function setupSupabaseRealtime() {
-supabaseClient
-.channel('public:precios')
-.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'precios' }, payload => {
-const row = payload.new;
-if (row && row.precio_ny) {
-const newPrice = parseFloat(row.precio_ny);
-if (!isNaN(newPrice) && newPrice > 0) {
-if (chartData.length >= 30) chartData.shift();
-chartData.push(newPrice);
-updateSVGChart();
-setNyMarketPrice(newPrice, row.created_at || Date.now(), 'Actualizado en vivo · ICE NY');
+async function syncMarketData() {
+await fetchLiveTrmDirectly();
+const fromSupabase = await loadFromSupabaseREST();
+if (!fromSupabase) {
+const fromStooq = await fetchFromStooqFallback();
+if (!fromStooq) {
+document.getElementById('headerNyPriceDisplay').textContent = 'Sin conexión';
+document.getElementById('chartSourceLabel').textContent = 'Verifica URL de Supabase o conexión a internet';
 }
 }
-if (row && row.trm) {
-document.getElementById('trmInput').value = row.trm;
-document.getElementById('trmSlider').value = row.trm;
 calculateAll();
-}
-})
-.subscribe();
 }
 
 async function triggerManualSync() {
 const icon = document.getElementById('syncIcon');
 icon.classList.add('animate-spin');
-await Promise.allSettled([fetchLiveTrmDirectly(), loadFromSupabase()]);
+await syncMarketData();
 setTimeout(() => icon.classList.remove('animate-spin'), 600);
 }
 
@@ -874,14 +882,9 @@ link.click();
 showToast('Recibo guardado como imagen');
 }
 
-window.addEventListener('DOMContentLoaded', async () => {
-await Promise.allSettled([
-fetchLiveTrmDirectly(),
-loadFromSupabase()
-]);
-calculateAll();
-setupSupabaseRealtime();
-setInterval(loadFromSupabase, 60000);
+window.addEventListener('DOMContentLoaded', () => {
+syncMarketData();
+setInterval(syncMarketData, 60000);
 });
 </script>
 </body>
