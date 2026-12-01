@@ -104,7 +104,6 @@ will-change: transform, opacity;
 
 <!-- Logo & Branding -->
 <div class="flex items-center gap-4">
-<!-- Círculo concéntrico blanco ampliado para mayor visibilidad del logo -->
 <div class="relative w-20 h-20 rounded-full bg-white p-0.5 border-2 border-white ring-4 ring-white/25 flex items-center justify-center shadow-xl shadow-black/50 overflow-hidden shrink-0">
 <img id="brandLogoImg" crossorigin="anonymous" src="https://i.postimg.cc/vHwVhh0B/CACAO-JD.png" alt="Logo Cacaovalores" class="w-full h-full object-cover scale-105 rounded-full">
 </div>
@@ -124,7 +123,7 @@ CACAOVALORES
 <div class="flex items-center gap-2 bg-cocoa-900/90 border border-cocoa-700/50 px-3 py-1.5 rounded-full text-xs">
 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
 <span class="text-cocoa-200 font-medium">NY ICE (CC):</span>
-<span id="headerNyPriceDisplay" class="font-bold text-amberGold-400">$5,244.00 USD/MT</span>
+<span id="headerNyPriceDisplay" class="font-bold text-amberGold-400">Cargando...</span>
 </div>
 
 <div class="flex items-center gap-2 bg-cocoa-900/90 border border-cocoa-700/50 px-3 py-1.5 rounded-full text-xs">
@@ -189,7 +188,7 @@ CACAOVALORES
 <i class="fa-solid fa-chart-line"></i> 1. Mercado Internacional & TRM
 </h3>
 <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
-TRM AUTO
+ICE NY EN VIVO
 </span>
 </div>
 
@@ -198,15 +197,15 @@ TRM AUTO
 <label for="nyCocoaInput" class="font-semibold text-cocoa-200">
 Cacao Bolsa NY (USD / MT)
 </label>
-<span class="text-amberGold-400 font-bold" id="nyPriceKgUsdHint">$5.24 USD/kg</span>
+<span class="text-amberGold-400 font-bold" id="nyPriceKgUsdHint">$0.00 USD/kg</span>
 </div>
 <div class="relative">
 <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-cocoa-400 font-bold">$</span>
-<input type="number" id="nyCocoaInput" value="5244" step="1" oninput="calculateAll()"
+<input type="number" id="nyCocoaInput" value="0" step="0.01" oninput="calculateAll()"
 class="w-full bg-cocoa-950/80 border border-cocoa-600/60 rounded-xl py-2.5 pl-8 pr-16 text-white font-bold text-lg focus:outline-none focus:border-amberGold-500 transition">
 <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-cocoa-400 font-semibold">USD / MT</span>
 </div>
-<input type="range" id="nyCocoaSlider" min="2000" max="12000" value="5244" step="1" oninput="syncInputs('ny')"
+<input type="range" id="nyCocoaSlider" min="2000" max="15000" value="5244" step="1" oninput="syncInputs('ny')"
 class="w-full h-1.5 bg-cocoa-900 rounded-lg appearance-none cursor-pointer">
 </div>
 
@@ -219,11 +218,11 @@ Dólar TRM Oficial (COP / USD)
 </div>
 <div class="relative">
 <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-cocoa-400 font-bold">$</span>
-<input type="number" id="trmInput" value="4180" step="1" oninput="calculateAll()"
+<input type="number" id="trmInput" value="0" step="1" oninput="calculateAll()"
 class="w-full bg-cocoa-950/80 border border-cocoa-600/60 rounded-xl py-2.5 pl-8 pr-16 text-white font-bold text-lg focus:outline-none focus:border-amberGold-500 transition">
 <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-cocoa-400 font-semibold">COP</span>
 </div>
-<input type="range" id="trmSlider" min="3000" max="5000" value="4180" step="1" oninput="syncInputs('trm')"
+<input type="range" id="trmSlider" min="3000" max="5500" value="4180" step="1" oninput="syncInputs('trm')"
 class="w-full h-1.5 bg-cocoa-900 rounded-lg appearance-none cursor-pointer">
 </div>
 </div>
@@ -306,7 +305,7 @@ class="w-full bg-cocoa-950 border border-cocoa-700 rounded-xl py-2 px-3 text-whi
 <h3 class="font-extrabold text-sm text-white tracking-wide uppercase">Tendencia Mercado Cacao NY (ICE)</h3>
 </div>
 <span id="chartTrendBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-+0.00%
+0.00%
 </span>
 </div>
 
@@ -330,9 +329,9 @@ class="w-full bg-cocoa-950 border border-cocoa-700 rounded-xl py-2 px-3 text-whi
 </div>
 
 <div class="flex justify-between items-center text-[11px] text-cocoa-300 pt-1 border-t border-cocoa-700/40">
-<span>Min: <strong id="chartMinPrice" class="text-cocoa-100">$5,240 USD</strong></span>
-<span class="text-amberGold font-semibold">Micro-ticks en tiempo real</span>
-<span>Max: <strong id="chartMaxPrice" class="text-cocoa-100">$5,250 USD</strong></span>
+<span>Min: <strong id="chartMinPrice" class="text-cocoa-100">--</strong></span>
+<span id="chartSourceLabel" class="text-amberGold font-semibold">Conectando con Bolsa ICE (CC=F)...</span>
+<span>Max: <strong id="chartMaxPrice" class="text-cocoa-100">--</strong></span>
 </div>
 </div>
 
@@ -449,7 +448,7 @@ $0 <span class="text-sm font-semibold text-cocoa-300">COP Total</span>
 <span>Recibo guardado como imagen</span>
 </div>
 
-<!-- SCRIPT PRINCIPAL DE LÓGICA Y DÓLAR AUTOMÁTICO -->
+<!-- SCRIPT PRINCIPAL DE LÓGICA Y CONEXIÓN REAL A BOLSA NY + SUPABASE -->
 <script>
 const SUPABASE_URL = 'https://anmkioskzubmpzddisl.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_9bAQgfSRr2pc32uiq_N5Nw_Rg3puS1y';
@@ -459,11 +458,10 @@ if (SUPABASE_URL && SUPABASE_KEY) {
 supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 }
 
-let chartData = Array(20).fill(5244);
-let baseNyPrice = 5244;
+let chartData = [];
 
-function calculateAll(overrideNyPrice = null) {
-const nyUsdMt = overrideNyPrice || parseFloat(document.getElementById('nyCocoaInput').value) || 0;
+function calculateAll() {
+const nyUsdMt = parseFloat(document.getElementById('nyCocoaInput').value) || 0;
 const trmCop = parseFloat(document.getElementById('trmInput').value) || 0;
 const yieldPct = parseFloat(document.getElementById('yieldSlider').value) || 84;
 const moistureDisc = parseFloat(document.getElementById('moistureSelect').value) || 0;
@@ -488,8 +486,12 @@ else if (unit === 'ton') { totalKg = quantity * 1000; unitLabel = quantity === 1
 const totalLotCop = netCopPerKg * totalKg;
 const totalLotUsd = trmCop > 0 ? (totalLotCop / trmCop) : 0;
 
-document.getElementById('headerNyPriceDisplay').textContent = `$${nyUsdMt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD/MT`;
-document.getElementById('headerTrmDisplay').textContent = `$${Math.round(trmCop).toLocaleString('es-CO')} COP`;
+document.getElementById('headerNyPriceDisplay').textContent = nyUsdMt > 0
+? `$${nyUsdMt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD/MT`
+: 'Sin conexión';
+document.getElementById('headerTrmDisplay').textContent = trmCop > 0
+? `$${Math.round(trmCop).toLocaleString('es-CO')} COP`
+: 'Cargando...';
 document.getElementById('nyPriceKgUsdHint').textContent = `$${(nyUsdMt / 1000).toFixed(2)} USD/kg`;
 document.getElementById('yieldPercentDisplay').textContent = `${yieldPct}%`;
 
@@ -513,6 +515,21 @@ document.getElementById('table125kg').textContent = `$${Math.round(copPerCarga).
 document.getElementById('table1000kg').textContent = `$${(netCopPerKg * 1000 / 1000000).toFixed(2)}M COP`;
 }
 
+function setNyMarketPrice(price, timestamp = null, sourceText = 'ICE Futures US (CC=F)') {
+const numericPrice = parseFloat(price);
+if (!numericPrice || isNaN(numericPrice)) return;
+
+document.getElementById('nyCocoaInput').value = numericPrice.toFixed(2);
+document.getElementById('nyCocoaSlider').value = Math.round(numericPrice);
+document.getElementById('chartSourceLabel').textContent = sourceText;
+
+if (timestamp) {
+const dateObj = new Date(timestamp);
+document.getElementById('lastUpdatedTime').textContent = `Bolsa NY: ${dateObj.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`;
+}
+calculateAll();
+}
+
 async function fetchLiveTrmDirectly() {
 try {
 const res = await fetch('https://co.dolarapi.com/v1/trm');
@@ -524,51 +541,96 @@ document.getElementById('trmSlider').value = trmVal;
 calculateAll();
 }
 } catch (err) {
-console.log("Cargando TRM alternativa...", err);
+console.error("Error obteniendo TRM oficial:", err);
 }
 }
 
-async function loadLatestFromSupabase() {
-if (!supabaseClient) return;
+async function fetchLiveCocoaFromExchange() {
+try {
+const yahooUrl = 'https://query1.finance.yahoo.com/v8/finance/chart/CC=F?interval=15m&range=5d';
+const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`;
+const res = await fetch(proxyUrl);
+const json = await res.json();
+
+const result = json?.chart?.result?.[0];
+if (!result) return false;
+
+const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => typeof v === 'number' && !isNaN(v));
+const marketPrice = result.meta?.regularMarketPrice || closes[closes.length - 1];
+const marketTime = result.meta?.regularMarketTime ? result.meta.regularMarketTime * 1000 : Date.now();
+
+if (closes.length >= 2) {
+chartData = closes.slice(-30);
+updateSVGChart();
+}
+
+if (marketPrice) {
+setNyMarketPrice(marketPrice, marketTime, 'Cotización Real ICE NY (CC=F)');
+return true;
+}
+} catch (e) {
+console.warn("Respaldo directo ICE NY no disponible, usando historial Supabase:", e);
+}
+return false;
+}
+
+async function loadHistoryFromSupabase() {
+if (!supabaseClient) return false;
 try {
 const { data, error } = await supabaseClient
 .from('precios')
 .select('*')
 .order('created_at', { ascending: false })
-.limit(1);
+.limit(30);
+
+if (error) throw error;
 
 if (data && data.length > 0) {
+const ordered = [...data].reverse();
+const realPrices = ordered
+.map(row => parseFloat(row.precio_ny))
+.filter(val => !isNaN(val) && val > 0);
+
+if (realPrices.length > 0) {
+chartData = realPrices.length === 1 ? [realPrices[0], realPrices[0]] : realPrices;
+updateSVGChart();
+}
+
 const latest = data[0];
 if (latest.precio_ny) {
-document.getElementById('nyCocoaInput').value = latest.precio_ny;
-document.getElementById('nyCocoaSlider').value = latest.precio_ny;
-baseNyPrice = latest.precio_ny;
+setNyMarketPrice(latest.precio_ny, latest.created_at, 'Sincronizado ICE NY · Supabase');
 }
-if (latest.trm) {
+if (latest.trm && (!document.getElementById('trmInput').value || parseFloat(document.getElementById('trmInput').value) === 0)) {
 document.getElementById('trmInput').value = latest.trm;
 document.getElementById('trmSlider').value = latest.trm;
-}
-document.getElementById('lastUpdatedTime').textContent = `Actualizado: ${new Date(latest.created_at || Date.now()).toLocaleTimeString('es-CO')}`;
 calculateAll();
 }
-} catch (e) {
-console.error("Error leyendo Supabase:", e);
+return true;
 }
+} catch (e) {
+console.error("Error leyendo historial real de Supabase:", e);
+}
+return false;
 }
 
 function updateSVGChart() {
-const min = Math.min(...chartData) - 5;
-const max = Math.max(...chartData) + 5;
+if (!chartData || chartData.length === 0) return;
+
+const rawMin = Math.min(...chartData);
+const rawMax = Math.max(...chartData);
+const padding = Math.max((rawMax - rawMin) * 0.15, 2);
+const min = rawMin - padding;
+const max = rawMax + padding;
 const range = max - min || 1;
 const width = 500;
 const height = 150;
-const step = width / (chartData.length - 1);
+const step = chartData.length > 1 ? width / (chartData.length - 1) : width;
 
 let pathD = "";
 let areaD = `M 0,${height} `;
 
 chartData.forEach((val, index) => {
-const x = index * step;
+const x = chartData.length > 1 ? index * step : width;
 const y = height - ((val - min) / range) * (height - 30) - 15;
 if (index === 0) {
 pathD += `M ${x},${y} `;
@@ -589,11 +651,13 @@ areaD += `L ${width},${height} Z`;
 document.getElementById('chartLinePath').setAttribute('d', pathD);
 document.getElementById('chartAreaPath').setAttribute('d', areaD);
 
-document.getElementById('chartMinPrice').textContent = `$${Math.round(min + 5)} USD`;
-document.getElementById('chartMaxPrice').textContent = `$${Math.round(max - 5)} USD`;
+document.getElementById('chartMinPrice').textContent = `$${rawMin.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD`;
+document.getElementById('chartMaxPrice').textContent = `$${rawMax.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD`;
 
-const diff = chartData[chartData.length - 1] - chartData[0];
-const pct = ((diff / chartData[0]) * 100).toFixed(2);
+const firstVal = chartData[0];
+const lastVal = chartData[chartData.length - 1];
+const diff = lastVal - firstVal;
+const pct = firstVal > 0 ? ((diff / firstVal) * 100).toFixed(2) : '0.00';
 const badge = document.getElementById('chartTrendBadge');
 
 if (diff >= 0) {
@@ -603,22 +667,6 @@ badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/2
 badge.textContent = `${pct}%`;
 badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30";
 }
-}
-
-function startLiveMicroTicks() {
-setInterval(() => {
-baseNyPrice = parseFloat(document.getElementById('nyCocoaInput').value) || 5244;
-const delta = (Math.random() - 0.49) * (baseNyPrice * 0.0012);
-const livePrice = baseNyPrice + delta;
-
-chartData.shift();
-chartData.push(livePrice);
-
-requestAnimationFrame(() => {
-calculateAll(livePrice);
-updateSVGChart();
-});
-}, 1500);
 }
 
 function syncInputs(type) {
@@ -632,28 +680,37 @@ if (!supabaseClient) return;
 
 supabaseClient
 .channel('public:precios')
-.on('postgres_changes', { event: '*', schema: 'public', table: 'precios' }, payload => {
+.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'precios' }, payload => {
 const row = payload.new;
 if (row && row.precio_ny) {
-document.getElementById('nyCocoaInput').value = row.precio_ny;
-document.getElementById('nyCocoaSlider').value = row.precio_ny;
-baseNyPrice = row.precio_ny;
+const newPrice = parseFloat(row.precio_ny);
+if (!isNaN(newPrice) && newPrice > 0) {
+if (chartData.length >= 30) chartData.shift();
+chartData.push(newPrice);
+updateSVGChart();
+setNyMarketPrice(newPrice, row.created_at || Date.now(), 'Actualizado en vivo · ICE NY');
+}
 }
 if (row && row.trm) {
 document.getElementById('trmInput').value = row.trm;
 document.getElementById('trmSlider').value = row.trm;
-}
 calculateAll();
-document.getElementById('lastUpdatedTime').textContent = `Sincronizado: ${new Date().toLocaleTimeString('es-CO')}`;
+}
 })
 .subscribe();
 }
 
-function triggerManualSync() {
+async function triggerManualSync() {
 const icon = document.getElementById('syncIcon');
 icon.classList.add('animate-spin');
-fetchLiveTrmDirectly();
-loadLatestFromSupabase();
+
+await Promise.allSettled([
+fetchLiveTrmDirectly(),
+fetchLiveCocoaFromExchange().then(ok => {
+if (!ok) return loadHistoryFromSupabase();
+})
+]);
+
 setTimeout(() => icon.classList.remove('animate-spin'), 600);
 }
 
@@ -716,11 +773,9 @@ canvas.width = width;
 canvas.height = height;
 const ctx = canvas.getContext('2d');
 
-// Fondo exterior oscuro cacao
 ctx.fillStyle = '#170905';
 ctx.fillRect(0, 0, width, height);
 
-// Tarjeta de recibo estilo tirilla
 const cardX = 24;
 const cardY = 24;
 const cardW = width - 48;
@@ -730,7 +785,6 @@ ctx.beginPath();
 ctx.roundRect(cardX, cardY, cardW, cardH, 24);
 ctx.fill();
 
-// Franja superior color cacao con acento dorado
 ctx.fillStyle = '#361913';
 ctx.beginPath();
 ctx.roundRect(cardX, cardY, cardW, 210, [24, 24, 0, 0]);
@@ -739,7 +793,6 @@ ctx.fill();
 ctx.fillStyle = '#f59e0b';
 ctx.fillRect(cardX, cardY + 210, cardW, 6);
 
-// Logo circular en el recibo
 const logoImg = document.getElementById('brandLogoImg');
 const logoCenterX = width / 2;
 const logoCenterY = 102;
@@ -761,7 +814,6 @@ ctx.drawImage(logoImg, logoCenterX - logoRadius, logoCenterY - logoRadius, logoR
 }
 ctx.restore();
 
-// Encabezado del recibo
 ctx.textAlign = 'center';
 ctx.fillStyle = '#ffffff';
 ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
@@ -771,7 +823,6 @@ ctx.fillStyle = '#fbbf24';
 ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
 ctx.fillText('COMPROBANTE DE LIQUIDACIÓN DE CACAO', width / 2, 208);
 
-// Datos capturados del formulario
 const now = new Date();
 const fechaStr = now.toLocaleDateString('es-CO', { year: 'numeric', month: '2-digit', day: '2-digit' });
 const horaStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
@@ -819,7 +870,6 @@ drawReceiptRow(ctx, 'Precio Carga (125 kg):', cargaVal, y, width, true, '#8c4528
 y += 34;
 drawReceiptDashedLine(ctx, y, width);
 
-// Caja destacada de Total Cosecha
 y += 30;
 ctx.fillStyle = '#fef3c7';
 ctx.strokeStyle = '#f59e0b';
@@ -842,7 +892,6 @@ ctx.fillStyle = '#047857';
 ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
 ctx.fillText(totalLotUsd, width / 2, y + 130);
 
-// Pie del recibo
 y += 195;
 drawReceiptDashedLine(ctx, y, width);
 
@@ -855,7 +904,6 @@ ctx.fillStyle = '#94a3b8';
 ctx.font = '500 13px "Plus Jakarta Sans", sans-serif';
 ctx.fillText('Generado automáticamente por Cacaovalores', width / 2, y + 64);
 
-// Descargar como PNG
 const link = document.createElement('a');
 const fileStamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
 link.download = `Recibo-Cacaovalores-${fileStamp}.png`;
@@ -866,14 +914,20 @@ showToast('Recibo guardado como imagen');
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-await Promise.allSettled([
-fetchLiveTrmDirectly(),
-loadLatestFromSupabase()
-]);
+await fetchLiveTrmDirectly();
+
+const liveOk = await fetchLiveCocoaFromExchange();
+if (!liveOk) {
+await loadHistoryFromSupabase();
+}
+
 calculateAll();
-updateSVGChart();
 setupSupabaseRealtime();
-startLiveMicroTicks();
+
+setInterval(async () => {
+const updated = await fetchLiveCocoaFromExchange();
+if (!updated) await loadHistoryFromSupabase();
+}, 60000);
 });
 </script>
 </body>
