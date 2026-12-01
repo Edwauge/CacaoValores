@@ -329,7 +329,7 @@ class="w-full bg-cocoa-950 border border-cocoa-700 rounded-xl py-2 px-3 text-whi
 
 <div class="flex justify-between items-center text-[11px] text-cocoa-300 pt-1 border-t border-cocoa-700/40">
 <span>Min: <strong id="chartMinPrice" class="text-cocoa-100">--</strong></span>
-<span id="chartSourceLabel" class="text-amberGold font-semibold">Conectando con Bolsa ICE...</span>
+<span id="chartSourceLabel" class="text-amberGold font-semibold">Cargando mercado NY...</span>
 <span>Max: <strong id="chartMaxPrice" class="text-cocoa-100">--</strong></span>
 </div>
 </div>
@@ -448,10 +448,6 @@ $0 <span class="text-sm font-semibold text-cocoa-300">COP Total</span>
 </div>
 
 <script>
-// Revisa en Supabase -> Project Settings -> API que esta URL sea idéntica
-const SUPABASE_URL = 'https://anmkioskzubmpzddisl.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_9bAQgfSRr2pc32uiq_N5Nw_Rg3puS1y';
-
 let chartData = [];
 
 function calculateAll() {
@@ -482,7 +478,7 @@ const totalLotUsd = trmCop > 0 ? (totalLotCop / trmCop) : 0;
 
 document.getElementById('headerNyPriceDisplay').textContent = nyUsdMt > 0
 ? `$${nyUsdMt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD/MT`
-: 'Conectando...';
+: 'Ejecuta Action en GitHub';
 document.getElementById('headerTrmDisplay').textContent = trmCop > 0
 ? `$${Math.round(trmCop).toLocaleString('es-CO')} COP`
 : 'Cargando...';
@@ -509,24 +505,6 @@ document.getElementById('table125kg').textContent = `$${Math.round(copPerCarga).
 document.getElementById('table1000kg').textContent = `$${(netCopPerKg * 1000 / 1000000).toFixed(2)}M COP`;
 }
 
-function setNyMarketPrice(price, timestamp = null, sourceText = 'ICE Futures US · Real') {
-const numericPrice = parseFloat(price);
-if (!numericPrice || isNaN(numericPrice)) return;
-
-document.getElementById('nyCocoaInput').value = numericPrice.toFixed(2);
-document.getElementById('nyCocoaSlider').value = Math.round(numericPrice);
-document.getElementById('chartSourceLabel').textContent = sourceText;
-
-if (timestamp) {
-const dateObj = new Date(timestamp);
-document.getElementById('lastUpdatedTime').textContent = `Bolsa NY: ${dateObj.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`;
-} else {
-const now = new Date();
-document.getElementById('lastUpdatedTime').textContent = `Bolsa NY: ${now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`;
-}
-calculateAll();
-}
-
 async function fetchLiveTrmDirectly() {
 try {
 const res = await fetch('https://co.dolarapi.com/v1/trm');
@@ -540,65 +518,41 @@ calculateAll();
 } catch (err) {}
 }
 
-// 1. Intenta leer REST API directa de Supabase (sin librería externa)
-async function loadFromSupabaseREST() {
+async function loadFromLocalJson() {
 try {
-const res = await fetch(`${SUPABASE_URL}/rest/v1/precios?select=*&order=created_at.desc&limit=30`, {
-headers: {
-'apikey': SUPABASE_KEY,
-'Authorization': `Bearer ${SUPABASE_KEY}`
-}
-});
-if (!res.ok) return false;
+const res = await fetch(`./precio.json?t=${Date.now()}`);
+if (!res.ok) throw new Error('Aún no existe precio.json');
 const data = await res.json();
-if (!Array.isArray(data) || data.length === 0) return false;
 
-const ordered = [...data].reverse();
-const realPrices = ordered.map(r => parseFloat(r.precio_ny)).filter(v => !isNaN(v) && v > 0);
-if (realPrices.length > 0) {
-chartData = realPrices.length === 1 ? [realPrices[0], realPrices[0]] : realPrices;
+if (data.precio_ny && parseFloat(data.precio_ny) > 0) {
+const price = parseFloat(data.precio_ny);
+document.getElementById('nyCocoaInput').value = price.toFixed(2);
+document.getElementById('nyCocoaSlider').value = Math.round(price);
+document.getElementById('chartSourceLabel').textContent = 'Cotización Real ICE NY (CC=F)';
+
+if (Array.isArray(data.historial) && data.historial.length > 0) {
+chartData = data.historial.map(Number).filter(n => !isNaN(n) && n > 0);
+if (chartData.length === 1) chartData.push(chartData[0]);
 updateSVGChart();
 }
 
-const latest = data[0];
-if (latest.precio_ny && parseFloat(latest.precio_ny) > 0) {
-setNyMarketPrice(latest.precio_ny, latest.created_at, 'Cotización Real ICE NY · Supabase');
-return true;
+if (data.actualizado) {
+const d = new Date(data.actualizado);
+document.getElementById('lastUpdatedTime').textContent = `Bolsa NY: ${d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`;
 }
-} catch (e) {}
-return false;
 }
 
-// 2. Respaldo directo en vivo desde Stooq (CC.F) si Supabase falla en algún dispositivo
-async function fetchFromStooqFallback() {
-const stooqUrl = 'https://stooq.com/q/l/?s=cc.f&f=sd2t2ohlcv&h&e=csv';
-const proxies = [
-`https://api.allorigins.win/raw?url=${encodeURIComponent(stooqUrl)}`,
-`https://corsproxy.io/?${encodeURIComponent(stooqUrl)}`
-];
+if (data.trm && (!document.getElementById('trmInput').value || parseFloat(document.getElementById('trmInput').value) === 0)) {
+const trmVal = Math.round(parseFloat(data.trm));
+document.getElementById('trmInput').value = trmVal;
+document.getElementById('trmSlider').value = trmVal;
+}
 
-for (const url of proxies) {
-try {
-const res = await fetch(url);
-if (!res.ok) continue;
-const csv = await res.text();
-const lines = csv.trim().split('\n');
-if (lines.length >= 2) {
-const cols = lines[1].split(',');
-const openP = parseFloat(cols[3]);
-const highP = parseFloat(cols[4]);
-const lowP = parseFloat(cols[5]);
-const closeP = parseFloat(cols[6]);
-if (!isNaN(closeP) && closeP > 0) {
-chartData = [openP || closeP, lowP || closeP, highP || closeP, closeP];
-updateSVGChart();
-setNyMarketPrice(closeP, null, 'Cotización Real ICE NY (CC.F)');
-return true;
+calculateAll();
+} catch (e) {
+document.getElementById('chartSourceLabel').textContent = 'Corre el workflow en GitHub Actions para crear precio.json';
+calculateAll();
 }
-}
-} catch (e) {}
-}
-return false;
 }
 
 function updateSVGChart() {
@@ -664,16 +618,7 @@ calculateAll();
 }
 
 async function syncMarketData() {
-await fetchLiveTrmDirectly();
-const fromSupabase = await loadFromSupabaseREST();
-if (!fromSupabase) {
-const fromStooq = await fetchFromStooqFallback();
-if (!fromStooq) {
-document.getElementById('headerNyPriceDisplay').textContent = 'Sin conexión';
-document.getElementById('chartSourceLabel').textContent = 'Verifica URL de Supabase o conexión a internet';
-}
-}
-calculateAll();
+await Promise.allSettled([fetchLiveTrmDirectly(), loadFromLocalJson()]);
 }
 
 async function triggerManualSync() {
