@@ -330,7 +330,7 @@ class="w-full bg-cocoa-950 border border-cocoa-700 rounded-xl py-2 px-3 text-whi
 
 <div class="flex justify-between items-center text-[11px] text-cocoa-300 pt-1 border-t border-cocoa-700/40">
 <span>Min: <strong id="chartMinPrice" class="text-cocoa-100">--</strong></span>
-<span id="chartSourceLabel" class="text-amberGold font-semibold">Conectando con Bolsa ICE (CC=F)...</span>
+<span id="chartSourceLabel" class="text-amberGold font-semibold">Conectando con Bolsa ICE...</span>
 <span>Max: <strong id="chartMaxPrice" class="text-cocoa-100">--</strong></span>
 </div>
 </div>
@@ -448,15 +448,11 @@ $0 <span class="text-sm font-semibold text-cocoa-300">COP Total</span>
 <span>Recibo guardado como imagen</span>
 </div>
 
-<!-- SCRIPT PRINCIPAL DE LÓGICA Y CONEXIÓN REAL A BOLSA NY + SUPABASE -->
+<!-- SCRIPT PRINCIPAL: LECTURA DIRECTA DESDE SUPABASE (100% COMPATIBLE CON CUALQUIER NAVEGADOR Y MÓVIL) -->
 <script>
 const SUPABASE_URL = 'https://anmkioskzubmpzddisl.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_9bAQgfSRr2pc32uiq_N5Nw_Rg3puS1y';
-let supabaseClient = null;
-
-if (SUPABASE_URL && SUPABASE_KEY) {
-supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-}
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let chartData = [];
 
@@ -488,7 +484,7 @@ const totalLotUsd = trmCop > 0 ? (totalLotCop / trmCop) : 0;
 
 document.getElementById('headerNyPriceDisplay').textContent = nyUsdMt > 0
 ? `$${nyUsdMt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} USD/MT`
-: 'Sin conexión';
+: 'Sin datos en BD';
 document.getElementById('headerTrmDisplay').textContent = trmCop > 0
 ? `$${Math.round(trmCop).toLocaleString('es-CO')} COP`
 : 'Cargando...';
@@ -515,7 +511,7 @@ document.getElementById('table125kg').textContent = `$${Math.round(copPerCarga).
 document.getElementById('table1000kg').textContent = `$${(netCopPerKg * 1000 / 1000000).toFixed(2)}M COP`;
 }
 
-function setNyMarketPrice(price, timestamp = null, sourceText = 'ICE Futures US (CC=F)') {
+function setNyMarketPrice(price, timestamp = null, sourceText = 'ICE Futures US · Sincronizado') {
 const numericPrice = parseFloat(price);
 if (!numericPrice || isNaN(numericPrice)) return;
 
@@ -541,62 +537,11 @@ document.getElementById('trmSlider').value = trmVal;
 calculateAll();
 }
 } catch (err) {
-console.error("Error obteniendo TRM oficial:", err);
+console.error("Error TRM:", err);
 }
 }
 
-async function fetchWithTimeout(url, ms = 4500) {
-const controller = new AbortController();
-const timer = setTimeout(() => controller.abort(), ms);
-try {
-const response = await fetch(url, { signal: controller.signal });
-clearTimeout(timer);
-if (!response.ok) throw new Error(`HTTP ${response.status}`);
-return await response.json();
-} catch (err) {
-clearTimeout(timer);
-throw err;
-}
-}
-
-// Consulta directa multi-ruta compatible con celulares y todos los navegadores
-async function fetchLiveCocoaFromExchange() {
-const yahooUrl = 'https://query1.finance.yahoo.com/v8/finance/chart/CC=F?interval=15m&range=5d';
-const routes = [
-`https://corsproxy.io/?${encodeURIComponent(yahooUrl)}`,
-`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(yahooUrl)}`,
-`https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`
-];
-
-for (const proxyUrl of routes) {
-try {
-const json = await fetchWithTimeout(proxyUrl, 4500);
-const result = json?.chart?.result?.[0];
-if (!result) continue;
-
-const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => typeof v === 'number' && !isNaN(v));
-const marketPrice = result.meta?.regularMarketPrice || closes[closes.length - 1];
-const marketTime = result.meta?.regularMarketTime ? result.meta.regularMarketTime * 1000 : Date.now();
-
-if (closes.length >= 2) {
-chartData = closes.slice(-30);
-updateSVGChart();
-}
-
-if (marketPrice && marketPrice > 0) {
-setNyMarketPrice(marketPrice, marketTime, 'Cotización Real ICE NY (CC=F)');
-return true;
-}
-} catch (e) {
-continue;
-}
-}
-return false;
-}
-
-// Carga directa desde Supabase (sin CORS, instantánea en móviles)
-async function loadHistoryFromSupabase() {
-if (!supabaseClient) return false;
+async function loadFromSupabase() {
 try {
 const { data, error } = await supabaseClient
 .from('precios')
@@ -604,9 +549,16 @@ const { data, error } = await supabaseClient
 .order('created_at', { ascending: false })
 .limit(30);
 
-if (error) throw error;
+if (error) {
+document.getElementById('chartSourceLabel').textContent = `Error Supabase: ${error.message}`;
+return;
+}
 
-if (data && data.length > 0) {
+if (!data || data.length === 0) {
+document.getElementById('chartSourceLabel').textContent = 'Ejecuta sync.py en GitHub Actions para cargar el primer dato';
+return;
+}
+
 const ordered = [...data].reverse();
 const realPrices = ordered
 .map(row => parseFloat(row.precio_ny))
@@ -619,19 +571,16 @@ updateSVGChart();
 
 const latest = data[0];
 if (latest.precio_ny && parseFloat(latest.precio_ny) > 0) {
-setNyMarketPrice(latest.precio_ny, latest.created_at, 'Sincronizado ICE NY · Supabase');
+setNyMarketPrice(latest.precio_ny, latest.created_at, 'Cotización Real ICE NY · Sincronizada');
 }
 if (latest.trm && (!document.getElementById('trmInput').value || parseFloat(document.getElementById('trmInput').value) === 0)) {
 document.getElementById('trmInput').value = latest.trm;
 document.getElementById('trmSlider').value = latest.trm;
 calculateAll();
 }
-return true;
-}
 } catch (e) {
-console.error("Error leyendo historial real de Supabase:", e);
+document.getElementById('chartSourceLabel').textContent = 'Error de red leyendo Supabase';
 }
-return false;
 }
 
 function updateSVGChart() {
@@ -697,8 +646,6 @@ calculateAll();
 }
 
 function setupSupabaseRealtime() {
-if (!supabaseClient) return;
-
 supabaseClient
 .channel('public:precios')
 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'precios' }, payload => {
@@ -724,13 +671,7 @@ calculateAll();
 async function triggerManualSync() {
 const icon = document.getElementById('syncIcon');
 icon.classList.add('animate-spin');
-
-await Promise.allSettled([
-fetchLiveTrmDirectly(),
-loadHistoryFromSupabase(),
-fetchLiveCocoaFromExchange()
-]);
-
+await Promise.allSettled([fetchLiveTrmDirectly(), loadFromSupabase()]);
 setTimeout(() => icon.classList.remove('animate-spin'), 600);
 }
 
@@ -936,18 +877,11 @@ showToast('Recibo guardado como imagen');
 window.addEventListener('DOMContentLoaded', async () => {
 await Promise.allSettled([
 fetchLiveTrmDirectly(),
-loadHistoryFromSupabase()
+loadFromSupabase()
 ]);
-
-await fetchLiveCocoaFromExchange();
-
 calculateAll();
 setupSupabaseRealtime();
-
-setInterval(async () => {
-const updated = await fetchLiveCocoaFromExchange();
-if (!updated) await loadHistoryFromSupabase();
-}, 60000);
+setInterval(loadFromSupabase, 60000);
 });
 </script>
 </body>
